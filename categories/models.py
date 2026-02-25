@@ -45,9 +45,11 @@ class Category(models.Model):
         verbose_name="تاریخ ایجاد",
     )    
     class Meta:
-        ordering = ("name",)
-        verbose_name = "category"
-        verbose_name_plural = "categories"
+        ordering = ["name"]
+        indexes = [
+            models.Index(fields=["name"]),
+            models.Index(fields=["slug"]),
+        ]
 
     def get_absolute_url(self):
         return reverse("category_list", args=[self.slug])
