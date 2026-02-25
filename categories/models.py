@@ -34,6 +34,16 @@ class Category(models.Model):
         help_text="دسته بندی والد را انتخاب کنید",
     )
     
+    is_active = models.BooleanField(
+        default=True,
+        verbose_name="فعال",
+        help_text="آیا این دسته بندی فعال است؟",
+    )
+    
+    created_at = models.DateTimeField(
+        auto_now_add=True,
+        verbose_name="تاریخ ایجاد",
+    )    
     class Meta:
         ordering = ("name",)
         verbose_name = "category"
