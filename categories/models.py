@@ -16,9 +16,24 @@ class Category(models.Model):
         verbose_name="اسلاگ",
         help_text="این گزینه بصورت اتوماتیک ساخته میشود و نیازی به وارد کردن آن نیست",
     )
-    
-    description = models.TextField(blank=True,null=True ,verbose_name="توضیحات", help_text="توضیحات دسته بندی را وارد کنید")
 
+    description = models.TextField(
+        blank=True,
+        null=True,
+        verbose_name="توضیحات",
+        help_text="توضیحات اختیاری",
+    )
+
+    parent = models.ForeignKey(
+        "self",
+        blank=True,
+        null=True,
+        related_name="children",
+        on_delete=models.CASCADE,
+        verbose_name="دسته بندی والد",
+        help_text="دسته بندی والد را انتخاب کنید",
+    )
+    
     class Meta:
         ordering = ("name",)
         verbose_name = "category"
