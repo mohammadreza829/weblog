@@ -52,7 +52,7 @@ class Category(models.Model):
         ]
 
     def get_absolute_url(self):
-        return reverse("category_list", args=[self.slug])
+        return reverse("categories:category_detail", kwargs={"slug": self.slug})
 
     def save(self , *args , **kwargs):
         """
