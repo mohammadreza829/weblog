@@ -54,5 +54,13 @@ class Category(models.Model):
     def get_absolute_url(self):
         return reverse("category_list", args=[self.slug])
 
+    def save(self , *args , **kwargs):
+        """
+        با این متد، اگر اسلاگ خالی باشد، بصورت اتوماتیک از روی نام ساخته میشود
+        """
+        if not self.slug:
+            self.slug = slugify(self.name, allow_unicode=True)
+        super().save(*args, **kwargs)
+
     def __str__(self):
         return self.name
