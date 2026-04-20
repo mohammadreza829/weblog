@@ -33,17 +33,18 @@ class Category(models.Model):
         verbose_name="دسته بندی والد",
         help_text="دسته بندی والد را انتخاب کنید",
     )
-    
+
     is_active = models.BooleanField(
         default=True,
         verbose_name="فعال",
         help_text="آیا این دسته بندی فعال است؟",
     )
-    
+
     created_at = models.DateTimeField(
         auto_now_add=True,
         verbose_name="تاریخ ایجاد",
-    )    
+    )
+
     class Meta:
         ordering = ["name"]
         indexes = [
@@ -54,7 +55,7 @@ class Category(models.Model):
     def get_absolute_url(self):
         return reverse("categories:category_detail", kwargs={"slug": self.slug})
 
-    def save(self , *args , **kwargs):
+    def save(self, *args, **kwargs):
         """
         با این متد، اگر اسلاگ خالی باشد، بصورت اتوماتیک از روی نام ساخته میشود
         """
