@@ -1,17 +1,39 @@
 from django.contrib import admin
-from .models import Category
+from .models import Post, Tag
 
 
-@admin.register(Category)
-class CategoryAdmin(admin.ModelAdmin):
+class PostAdmin(admin.ModelAdmin):
+    list_display = [
+        "title",
+        "slug",
+        "status",
+        "created_at",
+        "published_at",
+        "category",
+    ]
+
+    list_filter = [
+        "status",
+        "author",
+        "category",
+    ]
+
+    list_editable = ["status", "category"]
+
+
+class TagAdmin(admin.ModelAdmin):
     list_display = [
         "name",
         "slug",
-        "parent",
         "is_active",
         "created_at",
+        "update_at",
     ]
 
-    list_filter = ["is_active", "parent"]
+    list_filter = ["is_active"]
 
     list_editable = ["is_active"]
+
+
+admin.site.register(Post, PostAdmin)
+admin.site.register(Tag, TagAdmin)
