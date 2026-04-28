@@ -1,3 +1,46 @@
 from django.contrib import admin
+from .models import Post, Tag
 
-# Register your models here.
+
+class PostAdmin(admin.ModelAdmin):
+    list_display = [
+        'title',
+        'slug',
+        'status',
+        'created_at',
+        'published_at',
+        'category',
+    ]
+
+    list_filter = [
+        'status',
+        'author',
+        'category',
+    ]
+
+    list_editable = [
+        'status',
+        'category'
+    ]
+
+
+class TagAdmin(admin.ModelAdmin):
+    list_display = [
+        'name',
+        'slug',
+        'is_active',
+        'created_at',
+        'update_at',
+    ]
+
+    list_filter = [
+        'is_active'
+    ]
+
+    list_editable = [
+        'is_active'
+    ]
+
+
+admin.site.register(Post, PostAdmin)
+admin.site.register(Tag, TagAdmin)
