@@ -75,4 +75,3 @@ def recent_posts(request):
         is_published=True, published_at__gte=seven_days_ago)
     context = {'posts': posts}
     return render(request, '', context)
-
