@@ -5,7 +5,7 @@ app_name = "blog"
 
 urlpatterns = [
     path("", views.post_list, name="post-list"),
-    path("post/<str:slug>/", views.post_detail, name="post-detail"),
+    path("post/<int:id>/<str:slug>/", views.post_detail, name="post-detail"),
     path("category/<slug:slug>/", views.category_posts, name="category-posts"),
     path("tag/<slug:slug>/", views.tag_posts, name="tag-posts"),
     path("search", views.post_search, name="post-search"),

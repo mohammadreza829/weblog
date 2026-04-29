@@ -1,12 +1,10 @@
-from django.shortcuts import render
+from django.shortcuts import render, get_object_or_404
 from .models import Post, Tag
 from categories.models import Category
-from django.db.models import Count
+from django.db.models import Count, F
 from django.utils import timezone
 from datetime import timedelta
-from django.shortcuts import get_object_or_404
-from django.db.models import F
-from django.db.models import Count
+
 
 def post_list(request):
     posts = Post.objects.filter(status="published").order_by("-published_at")
@@ -32,66 +30,89 @@ def post_list(request):
     return render(request, "blog/post_list.html", context)
 
 
-def post_detail(request, slug):
-    post = get_object_or_404(Post, slug=slug, status="published")
+def post_detail(request, id, slug):
+    post = get_object_or_404(Post, id=id, status="published")
 
     Post.objects.filter(id=post.id).update(view_count=F("view_count") + 1)
     post.refresh_from_db()
 
-    context = {"post": post}
-    return render(request, "blog/post_detail.html", context)
+    return render(request, "blog/post_detail.html", {"post": post})
 
 
 def category_posts(request, slug):
-    category = Category.objects.get(slug=slug, is_active=True)
-    posts = Post.objects.filter(category=category, status="published").order_by(
-        "-published_at"
-    )
+    category = get_object_or_404(Category, slug=slug, is_active=True)
+
+    posts = Post.objects.filter(
+        category=category,
+        status="published"
+    ).order_by("-published_at")
+
     context = {"category": category, "posts": posts}
-    return render(request, "", context)
+
+    return render(request, "blog/post_list.html", context)
 
 
 def tag_posts(request, slug):
-    tag = Tag.objects.get(slug=slug, is_active=True)
-    posts = Post.objects.filter(tags=tag, status="published").order_by("-published_at")
+    tag = get_object_or_404(Tag, slug=slug, is_active=True)
+
+    posts = Post.objects.filter(
+        tags=tag,
+        status="published"
+    ).order_by("-published_at")
+
     context = {"tag": tag, "posts": posts}
-    return render(request, "", context)
+
+    return render(request, "blog/post_list.html", context)
 
 
 def post_search(request):
     query = request.GET.get("q", "").strip()
-    posts = Post.objects.filter(content__icontains=query, status="published").order_by(
-        "-published_at"
-    )
+
+    posts = Post.objects.filter(
+        content__icontains=query,
+        status="published"
+    ).order_by("-published_at")
+
     context = {"posts": posts, "query": query}
-    return render(request, "", context)
+
+    return render(request, "blog/post_list.html", context)
 
 
 def posts_archives_by_year(request, year):
-    posts = Post.objects.filter(published_at__year=year, status="published").order_by(
-        "-published_at"
-    )
+    posts = Post.objects.filter(
+        published_at__year=year,
+        status="published"
+    ).order_by("-published_at")
+
     context = {"posts": posts, "year": year}
-    return render(request, "", context)
+
+    return render(request, "blog/post_list.html", context)
 
 
 def posts_archives_by_month(request, year, month):
     posts = Post.objects.filter(
-        published_at__year=year, published_at__month=month, status="published"
+        published_at__year=year,
+        published_at__month=month,
+        status="published"
     ).order_by("-published_at")
+
     context = {"posts": posts, "year": year, "month": month}
-    return render(request, "", context)
+
+    return render(request, "blog/post_list.html", context)
 
 
 def popular_posts(request):
-    posts = Post.objects.filter(status="published").order_by('-view_count')[:10]
-    context ={"posts": posts}
-    return render(request, "" )
+    posts = Post.objects.filter(status="published").order_by("-view_count")[:10]
 
+    return render(request, "blog/post_list.html", {"posts": posts})
 
 
 def recent_posts(request):
     seven_days_ago = timezone.now() - timedelta(days=7)
-    posts = Post.objects.filter(status="published", published_at__gte=seven_days_ago)
-    context = {"posts": posts}
-    return render(request, "", context)
+
+    posts = Post.objects.filter(
+        status="published",
+        published_at__gte=seven_days_ago
+    )
+
+    return render(request, "blog/post_list.html", {"posts": posts})

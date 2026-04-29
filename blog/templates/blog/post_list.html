@@ -16,9 +16,11 @@
 
     <p>{{ post.excerpt }}</p>
 
-    <small>
-        Published at: {{ post.published_at }}
-    </small>
+
+<small>
+    Published at: {{ post.published_at }} <br>
+    Views: {{ post.view_count }}
+</small>
 
     <hr>
 {% empty %}
