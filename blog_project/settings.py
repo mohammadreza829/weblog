@@ -41,6 +41,7 @@ INSTALLED_APPS = [
     'accounts',
     'categories',
     'comments',
+    'ticket',
 ]
 
 MIDDLEWARE = [

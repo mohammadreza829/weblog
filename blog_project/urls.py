@@ -23,5 +23,6 @@ urlpatterns = [
     path('categories/', include('categories.urls')),
     path('accounts/', include('accounts.urls')),
     path('comments/', include('comments.urls')),
+    path('ticket/', include('ticket.urls')),
 
 ]
