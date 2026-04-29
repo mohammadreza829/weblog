@@ -1,4 +1,7 @@
 <!DOCTYPE html>
+Category: {{ post.category }}
+Slug: {{ post.category.slug }}
+
 <html>
 <head>
     <title>Post List</title>
@@ -8,23 +11,60 @@
 <h1>Post List</h1>
 
 {% for post in posts %}
-    <h2>
-        <a href="{{ post.get_absolute_url }}">
-            {{ post.title }}
+
+<article>
+
+    <header>
+        <h2>
+            <a href="{{ post.get_absolute_url }}">
+                {{ post.title }}
+            </a>
+        </h2>
+    </header>
+
+    <p>
+        {{ post.excerpt|default:post.content|truncatewords:30 }}
+    </p>
+
+    <small>
+        Published at: {{ post.published_at|date:"Y-m-d H:i" }} <br>
+        Author: {{ post.author }} <br>
+        {% if post.category and post.category.slug %}
+    <a href="{% url 'blog:category-posts' post.category.slug %}">
+        {{ post.category.name }}
+    </a>
+{% else %}
+    <span>بدون دسته‌بندی</span>
+{% endif %}
+
         </a>
-    </h2>
+        <br>
+        Views: {{ post.view_count }}
+    </small>
 
-    <p>{{ post.excerpt }}</p>
+    {% if post.tags.all %}
+        <p>
+            Tags:
+            {% for tag in post.tags.all %}
+                <a href="{% url 'blog:tag_posts' tag.slug %}">
+                    {{ tag.name }}
+                </a>
+            {% endfor %}
+        </p>
+    {% endif %}
 
+    <p>
+        <a href="{{ post.get_absolute_url }}">Read more</a>
+    </p>
 
-<small>
-    Published at: {{ post.published_at }} <br>
-    Views: {{ post.view_count }}
-</small>
+</article>
 
-    <hr>
+<hr>
+
 {% empty %}
-    <p>هیچ پستی وجود ندارد</p>
+
+<p>هیچ پستی وجود ندارد</p>
+
 {% endfor %}
 
 </body>

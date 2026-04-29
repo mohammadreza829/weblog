@@ -26,6 +26,9 @@ class PostAdmin(admin.ModelAdmin):
 
     ordering = ('-view_count',)
 
+    prepopulated_fields = {"slug": ("title",)}
+
+
 class TagAdmin(admin.ModelAdmin):
     list_display = [
         'name',
