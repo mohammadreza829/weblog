@@ -6,25 +6,29 @@ from django.utils import timezone
 from datetime import timedelta
 from django.shortcuts import get_object_or_404
 from django.db.models import F
-
+from django.db.models import Count
 
 def post_list(request):
     posts = Post.objects.filter(status="published").order_by("-published_at")
+
     popular_categories = (
-        Category.objects.filter(is_active=True, post__is_published=True)
-        .annotate(num_posts=Count("post"))
+        Category.objects.filter(is_active=True, posts__status="published")
+        .annotate(num_posts=Count("posts"))
         .order_by("-num_posts")[:5]
     )
+
     popular_tags = (
-        Tag.objects.filter(is_active=True, post__is_published=True)
-        .annotate(num_posts=Count("post"))
+        Tag.objects.filter(is_active=True, posts__status="published")
+        .annotate(num_posts=Count("posts"))
         .order_by("-num_posts")[:5]
     )
+
     context = {
         "posts": posts,
         "popular_categories": popular_categories,
         "popular_tags": popular_tags,
     }
+
     return render(request, "blog/post_list.html", context)
 
 

@@ -1,5 +1,29 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Post List</title>
+</head>
+<body>
+
 <h1>Post List</h1>
 
 {% for post in posts %}
-    <p>{{ post.title }}</p>
+    <h2>
+        <a href="{{ post.get_absolute_url }}">
+            {{ post.title }}
+        </a>
+    </h2>
+
+    <p>{{ post.excerpt }}</p>
+
+    <small>
+        Published at: {{ post.published_at }}
+    </small>
+
+    <hr>
+{% empty %}
+    <p>هیچ پستی وجود ندارد</p>
 {% endfor %}
+
+</body>
+</html>

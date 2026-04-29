@@ -1,5 +1,25 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{{ post.title }}</title>
+</head>
+<body>
+
 <h1>{{ post.title }}</h1>
 
-<p>{{ post.content }}</p>
+<p>
+    Category: {{ post.category }}
+</p>
 
-<p>Views: {{ post.view_count }}</p>
+<p>
+    Published: {{ post.published_at }}
+</p>
+
+<hr>
+
+<p>
+    {{ post.content }}
+</p>
+
+</body>
+</html>

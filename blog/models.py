@@ -94,7 +94,7 @@ class Post(models.Model):
         super().save(*args, **kwargs)
 
     def get_absolute_url(self):
-        return reverse("blog:post_detail", kwargs={"slug": self.slug})
+        return reverse("blog:post-detail", kwargs={"slug": self.slug})
 
     def is_draft(self):
         return self.status == "draft"
