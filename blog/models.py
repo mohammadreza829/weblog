@@ -6,6 +6,8 @@ from django.urls import reverse
 from django.contrib.auth.models import User
 
 
+
+
 class Tag(models.Model):
     name = models.CharField(max_length=50, unique=True,
                             verbose_name="نام تگ", help_text="نام تگ را وارد کنید")
@@ -63,7 +65,7 @@ class Post(models.Model):
     tags = models.ManyToManyField(Tag, related_name="posts", blank=True)
     status = models.CharField(
         max_length=10, choices=status_choices, default="draft", verbose_name="وضعیت")
-    excert = models.TextField(
+    excerpt = models.TextField(
         blank=True, null=True, verbose_name="خلاصه", help_text="خلاصه را وارد کنید")
     author = models.ForeignKey(
         User, on_delete=models.CASCADE, related_name="posts", verbose_name="نویسنده")
@@ -71,7 +73,7 @@ class Post(models.Model):
                                  null=True, blank=True, related_name="posts", verbose_name="دسته بندی")
     featured_image = models.ImageField(
         upload_to="blog/images/%Y/%m/%d/", blank=True, null=True, verbose_name="تصویر شاخص")
-
+    view_count = models.PositiveIntegerField(default=0, verbose_name="تعداد بازدید")
     def __str__(self):
         return self.title
 

@@ -10,6 +10,7 @@ class PostAdmin(admin.ModelAdmin):
         'created_at',
         'published_at',
         'category',
+        'view_count',
     ]
 
     list_filter = [
@@ -23,6 +24,7 @@ class PostAdmin(admin.ModelAdmin):
         'category'
     ]
 
+    ordering = ('-view_count',)
 
 class TagAdmin(admin.ModelAdmin):
     list_display = [
