@@ -1,18 +1,38 @@
 from django.db import models
 from django.contrib.auth.models import User
+from django.db.models.signals import post_save
 from django.dispatch import receiver
 from django.urls import reverse
+from django.conf import settings
+
+# مدل پروفایل کاربری
 
 
 class Profile(models.Model):
-    GENDER_CHOICES = (("male", "مرد"), ("female", "زن"), ("other", "غیره"))
+    """
+    مدل پروفایل کاربری
+    اطلاعات اضافی کاربران را ذخیره می‌کند
+    """
 
+    GENDER_CHOICES = (
+        ("male", "مرد"),
+        ("female", "زن"),
+        ("other", "سایر"),
+    )
+
+    # ========== فیلدهای رابطه‌ای ==========
     user = models.OneToOneField(
         User, on_delete=models.CASCADE, related_name="profile", verbose_name="کاربر"
     )
 
-    bio = models.TextField(blank=True, null=True, verbose_name="بیوگرافی")
-
+    # ========== فیلدهای شخصی ==========
+    bio = models.TextField(
+        max_length=500,
+        blank=True,
+        null=True,
+        verbose_name="بیوگرافی",
+        help_text="توضیحات کوتاه درباره خودتان",
+    )
     avatar = models.ImageField(
         upload_to="accounts/avatars/%Y/%m/%d/",
         blank=True,
@@ -20,7 +40,6 @@ class Profile(models.Model):
         verbose_name="تصویر پروفایل",
         help_text="تصویر نمایه شما",
     )
-
     cover_image = models.ImageField(
         upload_to="accounts/covers/%Y/%m/%d/",
         blank=True,
@@ -28,104 +47,57 @@ class Profile(models.Model):
         verbose_name="تصویر پوشش",
         help_text="تصویر پوشش پروفایل",
     )
-
     gender = models.CharField(
         max_length=10,
         choices=GENDER_CHOICES,
-        default="other",
-        verbose_name="جنسیت",
         blank=True,
         null=True,
+        verbose_name="جنسیت",
     )
-
     birth_date = models.DateField(
         blank=True, null=True, verbose_name="تاریخ تولد", help_text="تاریخ تولد شما"
     )
 
-    # Tasks
-
+    # ========== فیلدهای تماس ==========
     phone = models.CharField(
-        blank=True,
-        null=True,
-        max_length=15,
-        verbose_name="شماره همراه",
-        help_text="شماره همراه شما",
+        max_length=15, blank=True, null=True, verbose_name="شماره تلفن"
     )
-
-    website = models.URLField(
-        blank=True, null=True, verbose_name="وب سایت", help_text="آدرس وب سایت شخصی شما"
-    )
-
+    website = models.URLField(blank=True, null=True, verbose_name="وب‌سایت")
     location = models.CharField(
-        max_length=100,
-        blank=True,
-        null=True,
-        verbose_name="محل سکونت",
-        help_text="شهر یا کشور شما",
+        max_length=100, blank=True, null=True, verbose_name="محل سکونت"
     )
 
-    # social media
-
+    # ========== شبکه‌های اجتماعی ==========
     twitter = models.CharField(
-        max_length=100,
-        blank=True,
-        null=True,
-        verbose_name="توییتر",
-        help_text="نام کاربری توییتر (بدون @)",
+        max_length=100, blank=True, null=True, verbose_name="توییتر"
     )
-
     instagram = models.CharField(
-        blank=True,
-        null=True,
-        max_length=100,
-        verbose_name=" اینستاگرام",
-        help_text="نام کاربری اینستاگرام",
+        max_length=100, blank=True, null=True, verbose_name="اینستاگرام"
     )
-
     linkedin = models.CharField(
-        blank=True,
-        null=True,
-        max_length=100,
-        verbose_name=" لینکدین",
-        help_text="نام کاربری لینکدین",
+        max_length=100, blank=True, null=True, verbose_name="لینکدین"
     )
-
     github = models.CharField(
-        blank=True,
-        null=True,
-        max_length=50,
-        verbose_name=" گیت هاب",
-        help_text="نام کاربری گیت هاب",
+        max_length=100, blank=True, null=True, verbose_name="گیت‌هاب"
     )
 
-    # telegram_id = models.CharField(
-    #     blank=True, null=True, max_length=50, verbose_name="شناسه تلگرام")
-
-    # email = models.CharField(blank=True, null=True,
-    #                          max_length=50, verbose_name="ایمیل")
-
-    # date time fields
-
+    # ========== تاریخ‌ها ==========
     joined_date = models.DateTimeField(auto_now_add=True, verbose_name="تاریخ عضویت")
+    last_seen = models.DateTimeField(auto_now=True, verbose_name="آخرین بازدید")
+    updated_at = models.DateTimeField(auto_now=True, verbose_name="تاریخ ویرایش")
 
-    last_seen = models.DateTimeField(auto_now_add=True, verbose_name="آخرین بازدید")
-
-    # field haye amari
-
-    posts_count = models.PositiveIntegerField(
-        verbose_name="تعداد مقالات", default=0, help_text="تعداد مقالات منتشر شده"
-    )
-
-    comments_count = models.PositiveIntegerField(
-        verbose_name="تعداد نظرات", default=0, help_text="تعداد نظرات منتشر شده"
-    )
+    # ========== آمار ==========
+    posts_count = models.PositiveIntegerField(default=0, verbose_name="تعداد مقالات")
+    comments_count = models.PositiveIntegerField(default=0, verbose_name="تعداد نظرات")
 
     class Meta:
         verbose_name = "پروفایل"
-        verbose_name_plural = "پروفایل ها"
+        verbose_name_plural = "پروفایل‌ها"
         ordering = ["-joined_date"]
         indexes = [
             models.Index(fields=["user"]),
+            models.Index(fields=["gender"]),
+            models.Index(fields=["location"]),
         ]
 
     def __str__(self):
@@ -160,47 +132,40 @@ class Profile(models.Model):
             return (
                 today.month == self.birth_date.month
                 and today.day == self.birth_date.day
-            ) 
+            )
         return False
 
     def get_avatar_url(self):
         if self.avatar:
             return self.avatar.url
-        return "/static/images/default-avatar.png"
+        return f"{settings.STATIC_URL}images/default-avatar.png"
 
     def get_cover_url(self):
         if self.cover_image:
             return self.cover_image.url
-        return "/static/images/default-cover.jpg"
+        return f"{settings.STATIC_URL}images/default-cover.jpg"
 
     def update_stats(self):
-        """به روزرسانی آمار های پروفایل"""
         from blog.models import Post
+        from comments.models import Comment
 
-        # from comments.models import Comment
-
-        # تعداد مقالات منتشر شده
         self.posts_count = Post.objects.filter(
             author=self.user, status="published"
         ).count()
-
-        # تعداد نظرات فعال
-        self.comments_count = 0
-        # self.comments_count = Comment.objects.filter(
-        #     author=self.user,
-        #     is_active=True
-        # ).count()
-
+        self.comments_count = Comment.objects.filter(
+            author=self.user, active=True
+        ).count()
         self.save(update_fields=["posts_count", "comments_count"])
 
 
-# # signal : برای ایجاد خودکار پروفایل هنگام ثبت نام کاربر جدید
-# @receiver(post_save, sender=User)
-# def create_user_profile(sender, instance, created, **kwargs):
-#     if created:
-#         Profile.objects.create(user=instance)
+# 🔹 سیگنال‌ها برای ایجاد و ذخیره پروفایل
+@receiver(post_save, sender=User)
+def create_user_profile(sender, instance, created, **kwargs):
+    if created:
+        Profile.objects.create(user=instance)
 
-# @receiver(post_save, sender=User)
-# def save_user_profile(sender, instance, **kwargs):
-#     if hasattr(instance, 'profile'):
-#         instance.profile.save()
+
+@receiver(post_save, sender=User)
+def save_user_profile(sender, instance, **kwargs):
+    if hasattr(instance, "profile"):
+        instance.profile.save()
