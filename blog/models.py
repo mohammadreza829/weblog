@@ -18,7 +18,7 @@ class Tag(models.Model):
         unique=True,
         blank=True,
         verbose_name="اسلاگ",
-        help_text="این گزینه به صورت اتومات پر می شود",
+        help_text="این گزینه به صورت اتومات پر می‌شود",
     )
     description = models.TextField(
         blank=True, null=True, verbose_name="توضیحات", help_text="توضیحات اختیاری"
@@ -26,20 +26,35 @@ class Tag(models.Model):
     is_active = models.BooleanField(
         default=True, verbose_name="فعال", help_text="آیا این تگ فعال باشد؟"
     )
-    created_at = models.DateTimeField(auto_now_add=True)
-    update_at = models.DateTimeField(auto_now=True)
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name="تاریخ ایجاد")
+    updated_at = models.DateTimeField(auto_now=True, verbose_name="تاریخ ویرایش")
 
-    def __str__(self):
-        return self.name
+    # 🔹 فیلدهای جدید
+    color = models.CharField(
+        max_length=20,
+        blank=True,
+        null=True,
+        verbose_name="رنگ",
+        help_text="رنگ نمایش تگ در رابط کاربری",
+    )
+    icon = models.ImageField(
+        upload_to="tags/icons/",
+        blank=True,
+        null=True,
+        verbose_name="آیکون",
+        help_text="آیکون یا تصویر کوچک برای تگ",
+    )
 
     class Meta:
         ordering = ["name"]
         indexes = [models.Index(fields=["name"]), models.Index(fields=["slug"])]
         verbose_name = "تگ"
-        verbose_name_plural = "تگ ها"
+        verbose_name_plural = "تگ‌ها"
+
+    def __str__(self):
+        return self.name
 
     def save(self, *args, **kwargs):
-        """با این متد اسلاگ را از روی نام می سازیم"""
         if not self.slug:
             self.slug = slugify(self.name, allow_unicode=True)
         super().save(*args, **kwargs)
@@ -48,40 +63,29 @@ class Tag(models.Model):
         return reverse("blog:tag_detail", kwargs={"slug": self.slug})
 
     def post_count(self):
-        return self.posts.count()
+        # شمارش پست‌های مرتبط با این تگ (فقط منتشر شده و حذف‌نشده)
+        return self.posts.filter(status="published", is_deleted=False).count()
 
 
 class Post(models.Model):
-    status_choices = (
+    STATUS_CHOICES = (
         ("draft", "پیش نویس"),
         ("published", "منتشر شده"),
         ("rejected", "رد شده"),
     )
-    title = models.CharField(
-        max_length=200, verbose_name="عنوان", help_text="عنوان پست را وارد کنید"
-    )
+
+    title = models.CharField(max_length=200, verbose_name="عنوان")
     slug = models.SlugField(
-        max_length=200,
-        unique=True,
-        blank=True,
-        verbose_name="اسلاگ",
-        help_text="این گزینه به صورت اتومات پر می شود",
+        max_length=200, unique=True, blank=True, verbose_name="اسلاگ"
     )
-    content = models.TextField(verbose_name="محتوا", help_text="محتوا را وارد کنید")
+    content = models.TextField(verbose_name="محتوا")
     published_at = models.DateTimeField(
         default=timezone.now, verbose_name="تاریخ انتشار"
     )
     created_at = models.DateTimeField(auto_now_add=True, verbose_name="تاریخ ایجاد")
-    tags = models.ManyToManyField(Tag, related_name="posts", blank=True)
-    status = models.CharField(
-        max_length=10, choices=status_choices, default="draft", verbose_name="وضعیت"
-    )
-    excerpt = models.TextField(
-        blank=True, null=True, verbose_name="خلاصه", help_text="خلاصه را وارد کنید"
-    )
-    author = models.ForeignKey(
-        User, on_delete=models.CASCADE, related_name="posts", verbose_name="نویسنده"
-    )
+    updated_at = models.DateTimeField(auto_now=True, verbose_name="تاریخ ویرایش")
+
+    tags = models.ManyToManyField("Tag", related_name="posts", blank=True)
     category = models.ForeignKey(
         "categories.Category",
         on_delete=models.SET_NULL,
@@ -90,35 +94,75 @@ class Post(models.Model):
         related_name="posts",
         verbose_name="دسته بندی",
     )
-    featured_image = models.ImageField(
-        upload_to="blog/images/%Y/%m/%d/",
-        blank=True,
-        null=True,
-        verbose_name="تصویر شاخص",
+    author = models.ForeignKey(
+        User, on_delete=models.CASCADE, related_name="posts", verbose_name="نویسنده"
     )
-    view_count = models.PositiveIntegerField(default=0, verbose_name="تعداد بازدید")
 
-    def __str__(self):
-        return self.title
+    status = models.CharField(
+        max_length=10, choices=STATUS_CHOICES, default="draft", verbose_name="وضعیت"
+    )
+    excerpt = models.TextField(blank=True, null=True, verbose_name="خلاصه")
+    featured_image = models.ImageField(
+        upload_to="blog/images/%Y/%m/%d/", blank=True, null=True
+    )
+
+    # 🔹 فیلدهای جدید
+    views_count = models.PositiveIntegerField(default=0, verbose_name="تعداد بازدید")
+    likes = models.PositiveIntegerField(default=0, verbose_name="تعداد لایک")
+    is_deleted = models.BooleanField(default=False, verbose_name="حذف نرم")
+    updated_by = models.ForeignKey(
+        User,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="updated_posts",
+        verbose_name="آخرین ویرایشگر",
+    )
+    reading_time = models.PositiveIntegerField(
+        blank=True, null=True, verbose_name="زمان مطالعه (دقیقه)"
+    )
 
     class Meta:
         ordering = ["-published_at"]
         indexes = [models.Index(fields=["title"]), models.Index(fields=["slug"])]
-        verbose_name = "پست"
-        verbose_name_plural = "پست ها"
+
+    def __str__(self):
+        return self.title
 
     def save(self, *args, **kwargs):
         if not self.slug:
-            slug = slugify(self.title)
-            if not slug:
-                slug = f"post-{int(datetime.now().timestamp())}"
+            base_slug = slugify(self.title, allow_unicode=True)
+            slug = base_slug
+            counter = 1
+            while Post.objects.filter(slug=slug).exists():
+                slug = f"{base_slug}-{counter}"
+                counter += 1
             self.slug = slug
 
+        self.reading_time = self.get_reading_time()
         super().save(*args, **kwargs)
 
-
     def get_absolute_url(self):
-        return reverse("blog:post-detail", kwargs={"id": self.id, "slug": self.slug})
+        return reverse("blog:post_detail", kwargs={"slug": self.slug})
+
+    def get_reading_time(self):
+        words = len(self.content.split())
+        return max(1, words // 250)
+
+    def comment_count(self):
+        # شمارش بهینه‌تر با استفاده از QuerySet
+        return self.comments.filter(active=True).count()
+
+    def get_related_posts(self):
+        related_by_category = Post.objects.filter(
+            category=self.category, status="published", is_deleted=False
+        ).exclude(id=self.id)
+
+        related_by_tags = Post.objects.filter(
+            tags__in=self.tags.all(), status="published", is_deleted=False
+        ).exclude(id=self.id)
+
+        return (related_by_category | related_by_tags).distinct()[:5]
 
     def is_draft(self):
         return self.status == "draft"
@@ -128,13 +172,3 @@ class Post(models.Model):
 
     def is_rejected(self):
         return self.status == "rejected"
-
-    def get_reading_time(self):
-        words = len(self.content.split())
-        return max(1, words // 200)
-
-    def comment_count(self):
-        pass
-
-    def get_related_posts(self):
-        pass
