@@ -52,6 +52,9 @@ def category_posts(request, slug):
     return render(request, "blog/post_list.html", context)
 
 
+def index (request):
+    return render(request,'blog/index.html')
+
 def tag_posts(request, slug):
     tag = get_object_or_404(Tag, slug=slug, is_active=True)
 
