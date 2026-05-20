@@ -1,9 +1,6 @@
 from django.urls import path
 from . import views
 
-app_name = 'comments'
+app_name = "comments"
 
-urlpatterns = [
-    
-    
-]
+urlpatterns = [path("posts/<pk>/comment", views.post_comment, name="post_comment")]
