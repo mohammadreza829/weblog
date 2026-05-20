@@ -8,11 +8,18 @@
     {% endif %}
 {% endblock %}
 {% load blog_tags %}
+{% most_popular_tags as mp %}
 {% block content %}
     <h2>
      {% total_posts %}:آمار پست ها
     </h2>
     <p>
      {% total_comments %} تعداد کامنت ها  
+    </p>
+    <p>
+       محبوب ترین تگ ها :
+       {%for tag in mp  %} 
+       {{tag.name}}{% if not forloop.last %} , {% endif %}
+       {% endfor %}
     </p>
 {% endblock %}
