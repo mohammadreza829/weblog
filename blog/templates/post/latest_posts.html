@@ -1,0 +1,9 @@
+<div>
+    <h2>Latest Posts </h2>
+    <ul>
+        {% for post in latest_posts %}
+            <li><a href="{% url 'post_detail' post.pk %}">{{post.title}}</a></li>
+        {%endfor%}
+    </ul>
+</div>
+

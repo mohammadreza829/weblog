@@ -3,4 +3,4 @@ from . import views
 
 app_name = "comments"
 
-urlpatterns = [path("posts/<pk>/comment", views.post_comment, name="post_comment")]
+urlpatterns = [path("posts/<slug:slug>/comment", views.post_comment, name="post_comment")]
