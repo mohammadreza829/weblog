@@ -6,50 +6,64 @@ from django.urls import reverse
 from django.contrib.auth.models import User
 
 
+# Tag model
+from django.db import models
+from django.utils.text import slugify
+from django.urls import reverse
+
+
 class Tag(models.Model):
     name = models.CharField(
         max_length=50,
         unique=True,
-        verbose_name="نام تگ",
-        help_text="نام تگ را وارد کنید",
+        verbose_name='نام تگ',
+        help_text='نام تگ را وارد کنید'
     )
     slug = models.SlugField(
         max_length=50,
         unique=True,
         blank=True,
-        verbose_name="اسلاگ",
-        help_text="این گزینه به صورت اتومات پر می‌شود",
+        verbose_name='اسلاگ',
+        help_text='این گزینه به صورت اتومات پر می‌شود'
     )
     description = models.TextField(
-        blank=True, null=True, verbose_name="توضیحات", help_text="توضیحات اختیاری"
+        blank=True,
+        null=True,
+        verbose_name='توضیحات',
+        help_text='توضیحات اختیاری'
     )
     is_active = models.BooleanField(
-        default=True, verbose_name="فعال", help_text="آیا این تگ فعال باشد؟"
+        default=True,
+        verbose_name='فعال',
+        help_text='آیا این تگ فعال باشد؟'
     )
-    created_at = models.DateTimeField(auto_now_add=True, verbose_name="تاریخ ایجاد")
-    updated_at = models.DateTimeField(auto_now=True, verbose_name="تاریخ ویرایش")
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name='تاریخ ایجاد')
+    updated_at = models.DateTimeField(auto_now=True, verbose_name='تاریخ ویرایش')
 
     # 🔹 فیلدهای جدید
     color = models.CharField(
         max_length=20,
         blank=True,
         null=True,
-        verbose_name="رنگ",
-        help_text="رنگ نمایش تگ در رابط کاربری",
+        verbose_name='رنگ',
+        help_text='رنگ نمایش تگ در رابط کاربری'
     )
     icon = models.ImageField(
-        upload_to="tags/icons/",
+        upload_to='tags/icons/',
         blank=True,
         null=True,
-        verbose_name="آیکون",
-        help_text="آیکون یا تصویر کوچک برای تگ",
+        verbose_name='آیکون',
+        help_text='آیکون یا تصویر کوچک برای تگ'
     )
 
     class Meta:
-        ordering = ["name"]
-        indexes = [models.Index(fields=["name"]), models.Index(fields=["slug"])]
-        verbose_name = "تگ"
-        verbose_name_plural = "تگ‌ها"
+        ordering = ['name']
+        indexes = [
+            models.Index(fields=['name']),
+            models.Index(fields=['slug'])
+        ]
+        verbose_name = 'تگ'
+        verbose_name_plural = 'تگ‌ها'
 
     def __str__(self):
         return self.name
@@ -64,67 +78,59 @@ class Tag(models.Model):
 
     def post_count(self):
         # شمارش پست‌های مرتبط با این تگ (فقط منتشر شده و حذف‌نشده)
-        return self.posts.filter(status="published", is_deleted=False).count()
+        return self.posts.filter(status='published', is_deleted=False).count()
+
+
+
+# Post model
+from django.db import models
+from django.utils.text import slugify
+from django.utils import timezone
+from django.urls import reverse
+from django.contrib.auth.models import User
 
 
 class Post(models.Model):
     STATUS_CHOICES = (
-        ("draft", "پیش نویس"),
-        ("published", "منتشر شده"),
-        ("rejected", "رد شده"),
+        ('draft', 'پیش نویس'),
+        ('published', 'منتشر شده'),
+        ('rejected', 'رد شده')
     )
 
-    title = models.CharField(max_length=200, verbose_name="عنوان")
-    slug = models.SlugField(
-        max_length=200, unique=True, blank=True, verbose_name="اسلاگ"
-    )
-    content = models.TextField(verbose_name="محتوا")
-    published_at = models.DateTimeField(
-        default=timezone.now, verbose_name="تاریخ انتشار"
-    )
-    created_at = models.DateTimeField(auto_now_add=True, verbose_name="تاریخ ایجاد")
-    updated_at = models.DateTimeField(auto_now=True, verbose_name="تاریخ ویرایش")
+    title = models.CharField(max_length=200, verbose_name='عنوان')
+    slug = models.SlugField(max_length=200, unique=True, blank=True, verbose_name='اسلاگ')
+    content = models.TextField(verbose_name='محتوا')
+    published_at = models.DateTimeField(default=timezone.now, verbose_name='تاریخ انتشار')
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name='تاریخ ایجاد')
+    updated_at = models.DateTimeField(auto_now=True, verbose_name='تاریخ ویرایش')
 
-    tags = models.ManyToManyField("Tag", related_name="posts", blank=True)
+    tags = models.ManyToManyField('Tag', related_name='posts', blank=True)
     category = models.ForeignKey(
-        "categories.Category",
-        on_delete=models.SET_NULL,
-        null=True,
-        blank=True,
-        related_name="posts",
-        verbose_name="دسته بندی",
+        'categories.Category', on_delete=models.SET_NULL,
+        null=True, blank=True, related_name='posts', verbose_name='دسته بندی'
     )
-    author = models.ForeignKey(
-        User, on_delete=models.CASCADE, related_name="posts", verbose_name="نویسنده"
-    )
+    author = models.ForeignKey(User, on_delete=models.CASCADE, related_name='posts', verbose_name='نویسنده')
 
-    status = models.CharField(
-        max_length=10, choices=STATUS_CHOICES, default="draft", verbose_name="وضعیت"
-    )
-    excerpt = models.TextField(blank=True, null=True, verbose_name="خلاصه")
-    featured_image = models.ImageField(
-        upload_to="blog/images/%Y/%m/%d/", blank=True, null=True
-    )
+    status = models.CharField(max_length=10, choices=STATUS_CHOICES, default='draft', verbose_name='وضعیت')
+    excerpt = models.TextField(blank=True, null=True, verbose_name='خلاصه')
+    featured_image = models.ImageField(upload_to='blog/images/%Y/%m/%d/', blank=True, null=True)
 
     # 🔹 فیلدهای جدید
-    views_count = models.PositiveIntegerField(default=0, verbose_name="تعداد بازدید")
-    likes = models.PositiveIntegerField(default=0, verbose_name="تعداد لایک")
-    is_deleted = models.BooleanField(default=False, verbose_name="حذف نرم")
+    views_count = models.PositiveIntegerField(default=0, verbose_name='تعداد بازدید')
+    likes = models.PositiveIntegerField(default=0, verbose_name='تعداد لایک')
+    is_deleted = models.BooleanField(default=False, verbose_name='حذف نرم')
     updated_by = models.ForeignKey(
-        User,
-        null=True,
-        blank=True,
-        on_delete=models.SET_NULL,
-        related_name="updated_posts",
-        verbose_name="آخرین ویرایشگر",
+        User, null=True, blank=True, on_delete=models.SET_NULL,
+        related_name='updated_posts', verbose_name='آخرین ویرایشگر'
     )
-    reading_time = models.PositiveIntegerField(
-        blank=True, null=True, verbose_name="زمان مطالعه (دقیقه)"
-    )
+    reading_time = models.PositiveIntegerField(blank=True, null=True, verbose_name='زمان مطالعه (دقیقه)')
 
     class Meta:
-        ordering = ["-published_at"]
-        indexes = [models.Index(fields=["title"]), models.Index(fields=["slug"])]
+        ordering = ['-published_at']
+        indexes = [
+            models.Index(fields=['title']),
+            models.Index(fields=['slug'])
+        ]
 
     def __str__(self):
         return self.title
@@ -142,6 +148,7 @@ class Post(models.Model):
         self.reading_time = self.get_reading_time()
         super().save(*args, **kwargs)
 
+
     def get_absolute_url(self):
         return reverse("blog:post_detail", kwargs={"slug": self.slug})
 
@@ -155,20 +162,26 @@ class Post(models.Model):
 
     def get_related_posts(self):
         related_by_category = Post.objects.filter(
-            category=self.category, status="published", is_deleted=False
+            category=self.category,
+            status='published',
+            is_deleted=False
         ).exclude(id=self.id)
 
         related_by_tags = Post.objects.filter(
-            tags__in=self.tags.all(), status="published", is_deleted=False
+            tags__in=self.tags.all(),
+            status='published',
+            is_deleted=False
         ).exclude(id=self.id)
 
         return (related_by_category | related_by_tags).distinct()[:5]
 
     def is_draft(self):
-        return self.status == "draft"
+        return self.status == 'draft'
 
     def is_published(self):
-        return self.status == "published"
+        return self.status == 'published'
 
     def is_rejected(self):
-        return self.status == "rejected"
+        return self.status == 'rejected'
+
+

@@ -1,121 +1,260 @@
+from pyexpat.errors import messages
+from comments.models import Comment
+
+from django.http import HttpResponseForbidden
 from django.shortcuts import render, get_object_or_404
+from django.contrib.auth.models import User
+from ticket.models import Ticket
 from .models import Post, Tag
 from categories.models import Category
-from django.db.models import Count, F
 from django.utils import timezone
-from datetime import timedelta
+from comments.forms import CommentForm
+from .forms import PostForm, TagForm, CommentForm, PostSearchForm
+from django.shortcuts import redirect
+from django.contrib.auth.decorators import login_required, user_passes_test
+from django.core.paginator import Paginator
+# from django.db.models import Q
+# from django.contrib.postgres.search import SearchVector, SearchQuery, SearchRank
+from django.contrib.postgres.search import TrigramSimilarity
+# تغییرات:
+# 1. اضافه کردن view برای نمایش پست‌های محبوب بر اساس تعداد بازدید
+# 2. اضافه کردن view برای نمایش پست‌های اخیر در 7 روز گذشته
+# 3. اضافه کردن view برای نمایش آرشیو پست‌ها بر اساس سال انتشار
+# 4. بهبود جستجو برای جستجوی محتوا در پست‌ها
+# 5. اضافه کردن view برای نمایش پست‌های مرتبط با یک دسته‌بندی یا برچسب خاص
+# 6. اضافه کردن view برای نمایش صفحه اصلی بلاگ با لینک به دسته‌بندی‌ها و برچسب‌های محبوب
+# 7. اضافه کردن view برای نمایش جزئیات پست با فرم ارسال نظر
+# 8. اضافه کردن view برای نمایش لیست پست‌ها با فیلتر بر اساس دسته‌بندی یا برچسب
+# 9. اضافه کردن view برای نمایش پست‌های آرشیو شده بر اساس سال انتشار
+# 10. اضافه کردن view برای نمایش پست‌های محبوب بر اساس تعداد بازدید در یک دوره زمانی خاص (مثلاً 30 روز گذشته)
+# 11. اضافه کردن view برای نمایش پست‌های اخیر در یک دوره زمانی خاص (مثلاً 7 روز گذشته)
+# 12. اضافه کردن view برای نمایش پست‌های مرتبط با یک دسته‌بندی یا برچسب خاص
+# 13. اضافه کردن view برای نمایش صفحه اصلی بلاگ با لینک به دسته‌بندی‌ها و برچسب‌های محبوب
+
+from django.contrib.admin.views.decorators import staff_member_required
+
+
+@staff_member_required
+def pending_posts(request):
+    posts = Post.objects.filter(status='pending').order_by('-created_at')
+    return render(request, 'dashboard/pending_posts.html', {'posts': posts})
+
+
+@staff_member_required
+def approve_post(request, slug):
+    post = get_object_or_404(Post, slug=slug)
+    post.status = 'published'
+    post.save()
+    # messages.success(request, "پست با موفقیت منتشر شد.")
+    return redirect('blog:pending_posts')
+
+
+@staff_member_required
+def reject_post(request, slug):
+    post = get_object_or_404(Post, slug=slug)
+    post.status = 'draft'
+    post.save()
+    # messages.error(request, "پست به حالت پیش‌نویس بازگردانده شد.")
+    return redirect('blog:pending_posts')
+
+
+def index(request):
+    return render(request, 'blog/index.html')
 
 
 def post_list(request):
-    posts = Post.objects.filter(status="published").order_by("-published_at")
-
-    popular_categories = (
-        Category.objects.filter(is_active=True, posts__status="published")
-        .annotate(num_posts=Count("posts"))
-        .order_by("-num_posts")[:5]
-    )
-
-    popular_tags = (
-        Tag.objects.filter(is_active=True, posts__status="published")
-        .annotate(num_posts=Count("posts"))
-        .order_by("-num_posts")[:5]
-    )
+    posts = Post.objects.filter(status='published').order_by('-published_at')
+    paginator = Paginator(posts, 2)  # تعداد پست در هر صفحه
+    page = request.GET.get('page')
+    posts = paginator.get_page(page)
+    popular_categories = Category.objects.filter(is_active=True)[:5]
+    popular_tags = Tag.objects.filter(is_active=True)[:5]
 
     context = {
-        "posts": posts,
-        "popular_categories": popular_categories,
-        "popular_tags": popular_tags,
+        'posts': posts,
+        'popular_categories': popular_categories,
+        'popular_tags': popular_tags,
     }
+    return render(request, 'blog/post_list.html', context)
 
-    return render(request, "blog/post_list.html", context)
 
-
-def post_detail(request, id, slug):
-    post = get_object_or_404(Post, id=id, status="published")
-
-    Post.objects.filter(id=post.id).update(view_count=F("view_count") + 1)
-    post.refresh_from_db()
-
-    return render(request, "blog/post_detail.html", {"post": post})
+def post_detail(request, slug):
+    post = get_object_or_404(Post, slug=slug, status='published')
+    form = CommentForm()
+    context = {'post': post, 'form': form}
+    return render(request, 'blog/post_detail.html', context)
 
 
 def category_posts(request, slug):
     category = get_object_or_404(Category, slug=slug, is_active=True)
-
     posts = Post.objects.filter(
-        category=category,
-        status="published"
-    ).order_by("-published_at")
+        category=category, status='published').order_by('-published_at')
 
-    context = {"category": category, "posts": posts}
+    paginator = Paginator(posts, 5)
+    page = request.GET.get('page')
+    posts = paginator.get_page(page)
 
-    return render(request, "blog/post_list.html", context)
+    context = {'category': category, 'posts': posts}
+    return render(request, 'blog/category_posts.html', context)
 
-
-def index (request):
-    return render(request,'blog/index.html')
 
 def tag_posts(request, slug):
     tag = get_object_or_404(Tag, slug=slug, is_active=True)
-
     posts = Post.objects.filter(
-        tags=tag,
-        status="published"
-    ).order_by("-published_at")
+        tags=tag, status='published').order_by('-published_at')
 
-    context = {"tag": tag, "posts": posts}
+    paginator = Paginator(posts, 5)
+    page = request.GET.get('page')
+    posts = paginator.get_page(page)
 
-    return render(request, "blog/post_list.html", context)
+    context = {'tag': tag, 'posts': posts}
+    return render(request, 'blog/tag_posts.html', context)
 
 
+# def post_search(request):
+#     # query = request.GET.get('q', '').strip()
+#     # posts = Post.objects.filter(content__icontains=query, status='published').order_by('-published_at')
+
+#     # paginator = Paginator(posts, 5)
+#     # page = request.GET.get('page')
+#     # posts = paginator.get_page(page)
+
+#     # context = {'posts': posts, 'query': query}
+#     print(request.GET)
+#     query= None
+#     results = []
+#     if 'q' in request.GET:
+#         form = PostSearchForm(data=request.GET)
+#         print(form)
+#         query = form.cleaned_data['q']
+#         results = Post.objects.filter(content__icontains=query, status='published').order_by('-published_at')
+#     context = {
+#         'form': form,
+#         'query': query,
+#         'results': results,
+#     }
+#     print(context)
+#     return render(request, 'blog/post_search.html', context)
 def post_search(request):
-    query = request.GET.get("q", "").strip()
+    form = PostSearchForm(request.GET or None)
+    # print(form)
+    # print(request.GET)
+    query = None
+    results = []
 
-    posts = Post.objects.filter(
-        content__icontains=query,
-        status="published"
-    ).order_by("-published_at")
-
-    context = {"posts": posts, "query": query}
-
-    return render(request, "blog/post_list.html", context)
+    if form.is_valid():
+        query = form.cleaned_data['query']  # نام صحیح فیلد
+        # print(f"جستجو برای: {query}")
+        if query:
+            # results = Post.objects.filter(
+            #     Q(content__search=query) | Q(title__search=query),
+            #     status='published'
+            # ).order_by('-published_at')
+            # query = SearchQuery(query)
+            # A = 1 B = 0.4 C = 0.2 D = 0.1
+            # search_vector = SearchVector(
+            # 'title', weight='D') + SearchVector('content', weight='A')
+            # search_vector = SearchVector('title', 'content', 'slug')
+            # results = Post.objects.annotate(search=search_vector, rank=SearchRank(search_vector, query
+            #                                                                       )).filter(search=query).order_by('-rank')
+            results = Post.objects.annotate(
+                similarity=TrigramSimilarity('title', query)).filter(similarity__gte=0.1).order_by('similarity')
+            results2 = Post.objects.annotate(
+                similarity=TrigramSimilarity('content', query)).filter(similarity__gte=0.6).order_by('similarity')
+            print(results2)
+            results= results.union(results2)
+            print(results)
+            
+    context = {
+        'form': form,
+        'query': query,
+        'results': results,
+    }
+    return render(request, 'blog/post_search.html', context)
 
 
 def posts_archives_by_year(request, year):
     posts = Post.objects.filter(
-        published_at__year=year,
-        status="published"
-    ).order_by("-published_at")
-
-    context = {"posts": posts, "year": year}
-
-    return render(request, "blog/post_list.html", context)
-
-
-def posts_archives_by_month(request, year, month):
-    posts = Post.objects.filter(
-        published_at__year=year,
-        published_at__month=month,
-        status="published"
-    ).order_by("-published_at")
-
-    context = {"posts": posts, "year": year, "month": month}
-
-    return render(request, "blog/post_list.html", context)
+        status='published',
+        published_at__year=year
+    ).order_by('-published_at')
+    context = {'posts': posts, 'year': year}
+    return render(request, 'blog/posts_archive.html', context)
 
 
 def popular_posts(request):
-    posts = Post.objects.filter(status="published").order_by("-view_count")[:10]
-
-    return render(request, "blog/post_list.html", {"posts": posts})
+    posts = Post.objects.filter(
+        status='published').order_by('-views_count')[:10]
+    context = {'posts': posts}
+    return render(request, 'blog/popular_posts.html', context)
 
 
 def recent_posts(request):
-    seven_days_ago = timezone.now() - timedelta(days=7)
-
+    seven_days_ago = timezone.now() - timezone.timedelta(days=7)
     posts = Post.objects.filter(
-        status="published",
+        status='published',
         published_at__gte=seven_days_ago
-    )
+    ).order_by('-published_at')
+    context = {'posts': posts}
+    return render(request, 'blog/recent_posts.html', context)
 
-    return render(request, "blog/post_list.html", {"posts": posts})
+
+@login_required
+def post_create(request):
+    if request.method == "POST":
+        form = PostForm(request.POST, request.FILES)
+        if form.is_valid():
+            post = form.save(commit=False)
+            post.author = request.user
+            post.save()
+            form.save_m2m()
+            return redirect('blog:post_detail', slug=post.slug)
+    else:
+        form = PostForm()
+
+    return render(request, 'blog/post_form.html', {'form': form})
+
+
+@login_required
+def post_edit(request, slug):
+    post = get_object_or_404(Post, slug=slug)
+    # فقط نویسنده اجازه ویرایش دارد
+    if post.author != request.user:
+        return HttpResponseForbidden("شما اجازه ویرایش این پست را ندارید.")
+    if request.method == "POST":
+        form = PostForm(request.POST, request.FILES, instance=post)
+        if form.is_valid():
+            edited_post = form.save(commit=False)
+            edited_post.status = 'draft'   # تغییر وضعیت به پیش‌نویس
+            edited_post.save()
+            form.save_m2m()
+            return redirect('blog:post_detail', slug=edited_post.slug)
+    else:
+        form = PostForm(instance=post)
+
+    return render(request, 'blog/post_form.html', {'form': form})
+
+
+@user_passes_test(lambda u: u.is_staff)
+def dashboard(request):
+    stats = {
+        'total_posts': Post.objects.count(),
+        'published_posts': Post.objects.filter(status='published').count(),
+        'draft_posts': Post.objects.filter(status='draft').count(),
+        'pending_posts': Post.objects.filter(status='pending').count(),
+
+        'total_users': User.objects.count(),
+
+        'total_tickets': Ticket.objects.count(),
+        'open_tickets': Ticket.objects.filter(status='open').count(),
+        'closed_tickets': Ticket.objects.filter(status='closed').count(),
+    }
+
+    latest_posts = Post.objects.order_by('-created_at')[:5]
+    latest_tickets = Ticket.objects.order_by('-created_at')[:5]
+
+    return render(request, 'dashboard/dashboard.html', {
+        'stats': stats,
+        'latest_posts': latest_posts,
+        'latest_tickets': latest_tickets,
+    })
