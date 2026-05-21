@@ -1,0 +1,170 @@
+<!doctype html>
+
+{% load static %}
+<html lang="fa">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}وبلاگ جنگو{% endblock %}</title>
+    {% comment %} <link rel="stylesheet" href="{% static 'css/style.css' %}"> {% endcomment %}
+    
+
+    <!-- استایل کلی سایت -->
+    <style>
+        body {
+            font-family: sans-serif;
+            direction: rtl;
+            margin: 0;
+            padding: 0;
+            background: #fafafa;
+        }
+
+        header, footer {
+            background: #f0f0f0;
+            padding: 15px;
+        }
+
+        header h1 {
+            margin: 0 0 10px 0;
+        }
+
+        nav {
+            margin-bottom: 10px;
+        }
+
+        nav a {
+            margin: 0 6px;
+            text-decoration: none;
+            color: #333;
+        }
+
+        nav a:hover {
+            text-decoration: underline;
+        }
+
+        main {
+            padding: 20px;
+            background: white;
+            margin: 15px;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+        }
+
+        .stats {
+            background: #fff;
+            padding: 10px;
+            margin-top: 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        .messages {
+            margin: 15px;
+            padding: 10px;
+            background: #e8ffe8;
+            border: 1px solid #b2ffb2;
+            border-radius: 6px;
+        }
+
+        /* فرم جستجو */
+        .search-box {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            margin-top: 10px;
+        }
+
+        .search-box input {
+            flex: 1;
+            padding: 8px 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        .search-box button {
+            padding: 8px 14px;
+            background-color: #0078ff;
+            border: none;
+            color: white;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .search-box button:hover {
+            background-color: #005fcc;
+        }
+
+        /* واکنش‌گرا */
+        @media (max-width: 600px) {
+            main {
+                margin: 5px;
+                padding: 15px;
+            }
+
+            .search-box input,
+            .search-box button {
+                font-size: 13px;
+            }
+        }
+    </style> 
+</head>
+
+<body>
+
+<header>
+    <h1>وبلاگ جنگو</h1>
+
+    <!-- منوی سایت -->
+    <nav>
+        <a href="{% url 'blog:index' %}">خانه</a>
+        <a href="{% url 'blog:post_list' %}">پست‌ها</a>
+        <a href="{% url 'categories:category_list' %}">دسته‌بندی‌ها</a>
+        <a href="{% url 'accounts:user_list' %}">کاربران</a>
+        <a href="{% url 'ticket:ticket_create' %}">تیکت</a>
+
+        {% if user.is_authenticated %}
+            <a href="{% url 'accounts:profile' %}">پروفایل من</a>
+            <a href="{% url 'accounts:logout' %}">خروج</a>
+        {% else %}
+            <a href="{% url 'accounts:login' %}">ورود</a>
+            <a href="{% url 'accounts:register' %}">ثبت‌نام</a>
+        {% endif %}
+    </nav>
+
+    <!-- فرم جستجو -->
+    <form action="{% url 'blog:post_search' %}" method="get" class="search-box">
+        <input type="text" name="query" placeholder="جستجو..." required>
+        <button type="submit">🔍</button>
+    </form>
+
+    <!-- آمار سایت -->
+    <div class="stats">
+        <strong>آمار سایت:</strong>
+        پست‌ها: {{ total_posts }} |
+        دیدگاه‌ها: {{ total_comments }} |
+        کاربران: {{ total_users }}
+    </div>
+</header>
+
+<!-- پیام‌های سیستم -->
+{% if messages %}
+<div class="messages">
+    {% for msg in messages %}
+        <p>{{ msg }}</p>
+    {% endfor %}
+</div>
+{% endif %}
+
+<!-- محتوای اصلی -->
+<main>
+    {% block content %}{% endblock %}
+</main>
+
+<footer>
+    <p>© 2026 - پروژه وبلاگ جنگو</p>
+</footer>
+
+</body>
+</html>

@@ -43,4 +43,3 @@ class TicketReplyAdmin(admin.ModelAdmin):
     search_fields = ('message', 'user__username', 'ticket__subject')
     readonly_fields = ('created_at', 'updated_at')
     ordering = ('created_at',)
-
