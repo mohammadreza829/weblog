@@ -25,3 +25,8 @@ def latest_posts():
 @register.simple_tag()
 def most_popular_tags():
     return Tag.objects.annotate(post_count=models.Count('posts')).order_by('-post_count')[:5]
+
+@register.filter(name= 'markdown')
+def markdown_format(text):
+     import markdown
+     return markdown.markdown(text)
