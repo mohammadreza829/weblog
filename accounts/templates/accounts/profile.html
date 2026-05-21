@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block title %}پروفایل من{% endblock %}
+
+{% block content %}
+
+<h2>پروفایل من</h2>
+
+<p><strong>نام کاربری:</strong> {{ user.username }}</p>
+<p><strong>ایمیل:</strong> {{ user.email }}</p>
+
+{% if current_profile %}
+    <p><strong>نام:</strong> {{ current_profile.first_name }}</p>
+    <p><strong>نام خانوادگی:</strong> {{ current_profile.last_name }}</p>
+    <p><strong>بیوگرافی:</strong> {{ current_profile.bio }}</p>
+
+    {% if current_profile.avatar %}
+        <img src="{{ current_profile.avatar.url }}" alt="Avatar" style="max-width: 150px;">
+    {% endif %}
+{% endif %}
+
+<hr>
+<hr>
+
+<h3>مدیریت پست‌ها</h3>
+
+<p>
+    <a href="{% url 'blog:post_create' %}">➕ ایجاد پست جدید</a>
+</p>
+
+<h4>پست‌های من</h4>
+<ul>
+    {% for post in user.posts.all %}
+        <li>
+            <a href="{% url 'blog:post_detail' slug=post.slug %}">
+                {{ post.title }}
+            </a>
+
+            — <a href="{% url 'blog:post_edit' slug=post.slug %}">ویرایش</a>
+        </li>
+    {% empty %}
+        <li>هنوز هیچ پستی ایجاد نکرده‌اید.</li>
+    {% endfor %}
+</ul>
+
+<a href="{% url 'accounts:edit_profile' %}">ویرایش پروفایل</a> |
+<a href="{% url 'accounts:change_password' %}">تغییر رمز عبور</a>
+
+{% endblock %}

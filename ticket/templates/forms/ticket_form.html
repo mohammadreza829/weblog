@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+
+{% block title %}ثبت تیکت جدید{% endblock %}
+
+{% block content %}
+
+<h2>ثبت تیکت جدید</h2>
+
+<p>لطفاً فرم زیر را برای ارسال تیکت تکمیل کنید.</p>
+
+<form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+
+    <button type="submit">ارسال تیکت</button>
+</form>
+
+{% endblock %}

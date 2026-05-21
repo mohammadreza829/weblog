@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+
+{% block title %}ایجاد/ویرایش پست{% endblock %}
+
+{% block content %}
+
+<h2>ایجاد یا ویرایش پست</h2>
+
+<form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {{ form.as_p }}
+
+    <button type="submit">ذخیره</button>
+</form>
+
+{% endblock %}

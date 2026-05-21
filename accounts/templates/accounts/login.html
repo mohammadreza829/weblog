@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block title %}ورود{% endblock %}
+
+{% block content %}
+
+<h2>ورود به حساب کاربری</h2>
+
+<form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+
+    <button type="submit">ورود</button>
+</form>
+
+<p style="margin-top: 10px;">
+    حساب کاربری ندارید؟
+    <a href="{% url 'accounts:register' %}">ثبت‌نام کنید</a>
+</p>
+
+{% endblock %}

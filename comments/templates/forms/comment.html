@@ -1,9 +1,0 @@
-{%block title%} دیدگاه
-{% endblock %}
-
-{% block content %}
-<form method= 'post' action ='{% url 'comments:post_comment' post.slug%}'>
-    {% csrf_token %}
-    {{form.as_p}}
-    <input type = 'submit' value = "ذخیره">
-{% endblock %}

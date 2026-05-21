@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block title %}پست‌های دسته {{ category.name }}{% endblock %}
+
+{% block content %}
+
+<h2>پست‌های دسته: {{ category.name }}</h2>
+
+<!-- توضیحات دسته -->
+{% if category.description %}
+    <p style="color: #555; margin-bottom: 15px;">
+        {{ category.description }}
+    </p>
+{% endif %}
+
+<!-- نمایش مسیر کامل دسته (در صورت چندسطحی بودن) -->
+<p style="color: gray; margin-bottom: 20px;">
+    مسیر دسته: {{ category.get_full_path }}
+</p>
+
+<!-- نمایش زیرمجموعه‌ها -->
+{% if category.children.all %}
+    <h3>زیر دسته‌ها</h3>
+    <ul>
+        {% for child in category.children.all %}
+            {% if child.is_active %}
+                <li>
+                    <a href="{% url 'categories:category_detail' slug=child.slug %}">
+                        {{ child.name }}
+                    </a>
+                </li>
+            {% endif %}
+        {% endfor %}
+    </ul>
+{% endif %}
+
+<hr>
+
+<!-- لیست پست‌ها -->
+<h3>پست‌های این دسته</h3>
+
+<ul>
+    {% for post in posts %}
+        <li style="margin-bottom: 10px;">
+            <a href="{% url 'blog:post_detail' slug=post.slug %}">
+                {{ post.title }}
+            </a>
+
+            <small style="color: gray;">
+                — {{ post.published_at|date:"Y/m/d" }}
+            </small>
+
+            {% if post.excerpt %}
+                <p style="margin: 5px 0; color: #555;">
+                    {{ post.excerpt|truncatechars:100 }}
+                </p>
+            {% endif %}
+        </li>
+    {% empty %}
+        <li>هیچ پستی در این دسته وجود ندارد.</li>
+    {% endfor %}
+</ul>
+
+<!-- درج قالب صفحه‌بندی -->
+{% include "includes/pagination.html" %}
+{% endblock %}

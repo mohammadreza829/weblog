@@ -1,36 +1,21 @@
-{% comment %} {% extends 'base/base.html' %} {% endcomment %}
+{% extends "base.html" %}
 
-{% block title %}{{ page_title }} - وبلاگ من{% endblock %}
+{% block title %}لیست کاربران{% endblock %}
+
 {% block content %}
-<h3>
-               
-                لیست کاربران
-</h3>
 
-<div >
-        {% for user in users %}
-            <div style="height: 100px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
-                        {% if user.profile.cover_image %}
-                            <img src="{{ user.profile.cover_image.url }}" 
-                                 alt="Cover" 
-                                 style="width: 100%; height: 100%; object-fit: cover; opacity: 0.3;">
-                        {% endif %}
-                    </div>
-             <!-- Avatar -->
-                    <div class="text-center mt-n4">
-                        <img src="{{ user.profile.get_avatar_url }}" 
-                             alt="{{ user.username }}" 
-                             class="rounded-circle border border-4 border-white"
-                             style="width: 100px; height: 100px; object-fit: cover;">
-                    </div>
-            {% if user.profile.bio %}
-                            <p class="card-text text-muted small mb-3">
-                                {{ user.profile.bio|truncatewords:10 }}
-                            </p>
-            {% endif %}
-            <p>
-                <a href='#'> مشاهده پروفایل</a>
-            </p>
-        {% endfor %}
-    </div>
+<h2>لیست کاربران</h2>
+
+<ul>
+    {% for u in users %}
+        <li>
+            <a href="{% url 'accounts:user_detail' username=u.username %}">
+                {{ u.username }}
+            </a>
+        </li>
+    {% empty %}
+        <li>هیچ کاربری یافت نشد.</li>
+    {% endfor %}
+</ul>
+
 {% endblock %}

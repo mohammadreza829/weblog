@@ -1,0 +1,5 @@
+<form method="post" action="{% url 'comments:post_comment' slug=post.slug %}">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">ارسال دیدگاه</button>
+</form>

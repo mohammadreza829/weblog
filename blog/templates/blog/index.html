@@ -1,25 +1,89 @@
-{% comment %} {% extends 'base/base.html' %} {% endcomment %}
+{% extends "base.html" %}
 
-{% block title %}
-    {% if page_title %}
-        {{ page_title }} - وبلاگ من
-    {% else %}
-        صفحه اصلی - وبلاگ من
-    {% endif %}
-{% endblock %}
-{% load blog_tags %}
-{% most_popular_tags as mp %}
+{% block title %}وبلاگ من{% endblock %}
+
 {% block content %}
-    <h2>
-     {% total_posts %}:آمار پست ها
-    </h2>
-    <p>
-     {% total_comments %} تعداد کامنت ها  
-    </p>
-    <p>
-       محبوب ترین تگ ها :
-       {%for tag in mp  %} 
-       {{tag.name}}{% if not forloop.last %} , {% endif %}
-       {% endfor %}
-    </p>
+
+<h1>وبلاگ من</h1>
+
+<p>به وبلاگ من خوش آمدید! در اینجا می‌توانید آخرین پست‌ها، دسته‌ها و برچسب‌های محبوب را مشاهده کنید.</p>
+
+<hr>
+
+<!-- آمار سایت -->
+<h3>آمار سایت</h3>
+<ul>
+    <li>تعداد پست‌ها: {{ total_posts }}</li>
+    <li>تعداد دیدگاه‌ها: {{ total_comments }}</li>
+    <li>تعداد کاربران: {{ total_users }}</li>
+</ul>
+
+<hr>
+
+<!-- دسته‌های ریشه -->
+<h3>دسته‌های اصلی</h3>
+<ul>
+    {% for cat in root_categories %}
+        <li>
+            <a href="{% url 'categories:category_detail' slug=cat.slug %}">
+                {{ cat.name }}
+            </a>
+        </li>
+    {% empty %}
+        <li>هیچ دسته‌ای وجود ندارد.</li>
+    {% endfor %}
+</ul>
+
+<hr>
+
+<!-- تگ‌های فعال -->
+<h3>برچسب‌های فعال</h3>
+<p>
+    {% for tag in active_tags %}
+        <a href="{% url 'blog:tag_posts' slug=tag.slug %}" style="margin-left: 5px;">
+            #{{ tag.name }}
+        </a>
+    {% empty %}
+        هیچ برچسبی وجود ندارد.
+    {% endfor %}
+</p>
+
+<hr>
+
+<!-- آخرین پست‌ها -->
+<h3>آخرین پست‌ها</h3>
+<ul>
+    {% for post in recent_posts %}
+        <li style="margin-bottom: 10px;">
+            <a href="{% url 'blog:post_detail' slug=post.slug %}">
+                {{ post.title }}
+            </a>
+            <small style="color: gray;">
+                — {{ post.published_at|date:"Y/m/d" }}
+            </small>
+        </li>
+    {% empty %}
+        <li>هیچ پست جدیدی وجود ندارد.</li>
+    {% endfor %}
+</ul>
+
+<hr>
+
+<!-- پست‌های محبوب -->
+<h3>پست‌های محبوب</h3>
+<ul>
+    {% for post in popular_posts %}
+        <li style="margin-bottom: 10px;">
+            <a href="{% url 'blog:post_detail' slug=post.slug %}">
+                {{ post.title }}
+            </a>
+            <small style="color: gray;">
+                — بازدید: {{ post.views_count }}
+            </small>
+        </li>
+    {% empty %}
+        <li>هیچ پست محبوبی وجود ندارد.</li>
+    {% endfor %}
+</ul>
+
 {% endblock %}

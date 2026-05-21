@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block title %}پست‌های در انتظار تأیید{% endblock %}
+
+{% block content %}
+
+<h2>پست‌های در انتظار تأیید</h2>
+
+<ul>
+    {% for post in posts %}
+        <li style="margin-bottom: 12px;">
+            <strong>{{ post.title }}</strong>
+            — نویسنده: {{ post.author.username }}
+            — تاریخ: {{ post.created_at|date:"Y/m/d" }}
+
+            <br>
+
+            <a href="{% url 'blog:post_detail' slug=post.slug %}">مشاهده</a> |
+            <a href="{% url 'dashboard:approve_post' pk=post.pk %}">✔ تأیید</a> |
+            <a href="{% url 'dashboard:reject_post' pk=post.pk %}">✖ رد</a>
+        </li>
+    {% empty %}
+        <li>هیچ پستی در انتظار تأیید نیست.</li>
+    {% endfor %}
+</ul>
+
+{% endblock %}

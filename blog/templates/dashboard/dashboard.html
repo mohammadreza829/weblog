@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block title %}داشبورد مدیریت{% endblock %}
+
+{% block content %}
+
+<h2>داشبورد مدیریت</h2>
+
+<div style="display: flex; flex-wrap: wrap; gap: 15px; margin-top: 20px;">
+
+    <!-- آمار پست‌ها -->
+    <div style="flex: 1; min-width: 250px; background: #fff; padding: 15px; border-radius: 8px; border: 1px solid #ddd;">
+        <h3>پست‌ها</h3>
+        <p>کل پست‌ها: {{ stats.total_posts }}</p>
+        <p>منتشر شده: {{ stats.published_posts }}</p>
+        <p>پیش‌نویس: {{ stats.draft_posts }}</p>
+        <p>در انتظار تأیید: {{ stats.pending_posts }}</p>
+    </div>
+
+    <!-- آمار کاربران -->
+    <div style="flex: 1; min-width: 250px; background: #fff; padding: 15px; border-radius: 8px; border: 1px solid #ddd;">
+        <h3>کاربران</h3>
+        <p>تعداد کاربران: {{ stats.total_users }}</p>
+    </div>
+
+    <!-- آمار تیکت‌ها -->
+    <div style="flex: 1; min-width: 250px; background: #fff; padding: 15px; border-radius: 8px; border: 1px solid #ddd;">
+        <h3>تیکت‌ها</h3>
+        <p>کل تیکت‌ها: {{ stats.total_tickets }}</p>
+        <p>باز: {{ stats.open_tickets }}</p>
+        <p>بسته: {{ stats.closed_tickets }}</p>
+    </div>
+
+</div>
+
+<hr>
+
+<!-- آخرین پست‌ها -->
+<h3>آخرین پست‌ها</h3>
+<ul>
+    {% for post in latest_posts %}
+        <li>
+            <a href="{% url 'blog:post_detail' slug=post.slug %}">{{ post.title }}</a>
+            <small style="color: gray;">— {{ post.created_at|date:"Y/m/d" }}</small>
+        </li>
+    {% empty %}
+        <li>پستی وجود ندارد.</li>
+    {% endfor %}
+</ul>
+
+<hr>
+
+<!-- آخرین تیکت‌ها -->
+<h3>آخرین تیکت‌ها</h3>
+<ul>
+    {% for ticket in latest_tickets %}
+        <li>
+            <a href="{% url 'ticket:ticket_detail' pk=ticket.pk %}">
+                {{ ticket.subject }}
+            </a>
+            <small style="color: gray;">— {{ ticket.created_at|date:"Y/m/d" }}</small>
+        </li>
+    {% empty %}
+        <li>تیکتی وجود ندارد.</li>
+    {% endfor %}
+</ul>
+
+<hr>
+
+<!-- لینک‌های سریع -->
+<h3>لینک‌های سریع</h3>
+<ul>
+    <li><a href="{% url 'blog:post_create' %}">➕ ایجاد پست جدید</a></li>
+    <li><a href="/admin/">ورود به Django Admin</a></li>
+</ul>
+<li><a href="{% url 'blog:pending_posts' %}">پست‌های در انتظار تأیید</a></li>
+
+{% endblock %}

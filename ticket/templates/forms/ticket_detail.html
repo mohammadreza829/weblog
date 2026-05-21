@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block title %}جزئیات تیکت{% endblock %}
+
+{% block content %}
+
+<h2>جزئیات تیکت</h2>
+
+<p><strong>موضوع:</strong> {{ ticket.subject }}</p>
+<p><strong>پیام:</strong> {{ ticket.message }}</p>
+
+<p>
+    <strong>نام:</strong> {{ ticket.name }} |
+    <strong>ایمیل:</strong> {{ ticket.email }} |
+    <strong>موبایل:</strong> {{ ticket.mobile }}
+</p>
+
+<p>
+    <strong>وضعیت:</strong> {{ ticket.get_status_display }} |
+    <strong>اولویت:</strong> {{ ticket.get_priority_display }}
+</p>
+
+<p>
+    <strong>تاریخ ایجاد:</strong> {{ ticket.created_at|date:"Y/m/d H:i" }}
+</p>
+
+<hr>
+
+<h3>پاسخ‌ها</h3>
+
+<ul>
+    {% for reply in replies %}
+        <li style="margin-bottom: 10px;">
+            <strong>
+                {% if reply.user %}
+                    {{ reply.user.username }}
+                {% else %}
+                    کاربر مهمان
+                {% endif %}
+            </strong>
+            گفت:
+            <p style="margin: 5px 0;">{{ reply.message }}</p>
+
+            <small style="color: gray;">
+                {{ reply.created_at|date:"Y/m/d H:i" }}
+            </small>
+
+            {% if reply.parent %}
+                <p style="color: #777; font-size: 0.9em;">
+                    (پاسخ به: {{ reply.parent.user.username|default:"کاربر مهمان" }})
+                </p>
+            {% endif %}
+        </li>
+    {% empty %}
+        <li>هنوز پاسخی ثبت نشده است.</li>
+    {% endfor %}
+</ul>
+
+<hr>
+
+<h3>ارسال پاسخ</h3>
+
+<form method="post" action="{% url 'ticket:ticket_reply' pk=ticket.pk %}">
+    {% csrf_token %}
+    {{ reply_form.as_p }}
+
+    <button type="submit">ارسال پاسخ</button>
+</form>
+
+{% endblock %}

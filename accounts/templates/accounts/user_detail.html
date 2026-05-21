@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block title %}پروفایل {{ user_obj.username }}{% endblock %}
+
+{% block content %}
+
+<h2>پروفایل {{ user_obj.username }}</h2>
+
+<!-- اطلاعات کاربر -->
+<div style="margin-bottom: 20px;">
+
+    {% if user_obj.profile.avatar %}
+        <img src="{{ user_obj.profile.avatar.url }}" alt="Avatar"
+             style="max-width: 150px; border-radius: 8px; margin-bottom: 10px;">
+    {% endif %}
+
+    <p><strong>نام:</strong> {{ user_obj.profile.first_name }}</p>
+    <p><strong>نام خانوادگی:</strong> {{ user_obj.profile.last_name }}</p>
+    <p><strong>بیوگرافی:</strong> {{ user_obj.profile.bio }}</p>
+
+    <p><strong>تاریخ عضویت:</strong> {{ user_obj.date_joined|date:"Y/m/d" }}</p>
+
+    <p><strong>تعداد پست‌ها:</strong> {{ posts.count }}</p>
+    <p><strong>تعداد دیدگاه‌ها:</strong> {{ comments.count }}</p>
+
+    {% if user_obj.profile.website %}
+        <p><strong>وب‌سایت:</strong>
+            <a href="{{ user_obj.profile.website }}" target="_blank">
+                {{ user_obj.profile.website }}
+            </a>
+        </p>
+    {% endif %}
+</div>
+
+<hr>
+
+<!-- لیست پست‌های کاربر -->
+<h3>پست‌های منتشرشده توسط {{ user_obj.username }}</h3>
+
+<ul>
+    {% for post in posts %}
+        <li>
+            <a href="{% url 'blog:post_detail' slug=post.slug %}">
+                {{ post.title }}
+            </a>
+            <small style="color: gray;">— {{ post.published_at|date:"Y/m/d" }}</small>
+        </li>
+    {% empty %}
+        <li>این کاربر هنوز پستی منتشر نکرده است.</li>
+    {% endfor %}
+</ul>
+
+<hr>
+
+<!-- لیست دیدگاه‌ها -->
+<h3>آخرین دیدگاه‌ها</h3>
+
+<ul>
+    {% for c in comments %}
+        <li>
+            {{ c.body|truncatewords:10 }}
+            <small style="color: gray;">— {{ c.created_at|date:"Y/m/d" }}</small>
+        </li>
+    {% empty %}
+        <li>این کاربر هنوز دیدگاهی ثبت نکرده است.</li>
+    {% endfor %}
+</ul>
+
+{% endblock %}

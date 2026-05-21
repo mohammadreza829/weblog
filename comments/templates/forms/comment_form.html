@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+
+{% block title %}ارسال دیدگاه{% endblock %}
+
+{% block content %}
+
+<h2>ارسال دیدگاه</h2>
+
+<form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+
+    <button type="submit">ارسال دیدگاه</button>
+</form>
+
+{% endblock %}

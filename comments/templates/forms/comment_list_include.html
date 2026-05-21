@@ -1,0 +1,13 @@
+<ul>
+    {% for comment in comments %}
+        {% if comment.active %}
+            <li style="margin-bottom: 10px;">
+                <strong>{{ comment.name }}</strong> گفت:
+                <p style="margin: 5px 0;">{{ comment.body }}</p>
+                <small style="color: gray;">{{ comment.create_date|date:"Y/m/d H:i" }}</small>
+            </li>
+        {% endif %}
+    {% empty %}
+        <li>هیچ دیدگاهی ثبت نشده است.</li>
+    {% endfor %}
+</ul>
