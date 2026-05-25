@@ -59,7 +59,23 @@ def reject_post(request, slug):
 
 
 def index(request):
-    return render(request, 'blog/index.html')
+    from comments.models import Comment
+    from django.contrib.auth.models import User
+    
+    context = {
+        'recent_posts': Post.objects.filter(
+            status='published', is_deleted=False
+        ).order_by('-published_at')[:5],
+        'popular_posts': Post.objects.filter(
+            status='published', is_deleted=False
+        ).order_by('-views_count')[:6],
+        'root_categories': Category.objects.filter(is_active=True)[:6],
+        'active_tags': Tag.objects.filter(is_active=True)[:15],
+        'total_posts': Post.objects.filter(status='published').count(),
+        'total_comments': Comment.objects.filter(active=True).count(),
+        'total_users': User.objects.count(),
+    }
+    return render(request, 'blog/index.html', context)
 
 
 def post_list(request):
