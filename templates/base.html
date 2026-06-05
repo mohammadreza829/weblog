@@ -156,34 +156,47 @@
     </div>
 
     <!-- ================= FOOTER ================= -->
-    <footer class="bg-slate-950 text-slate-400 border-t border-slate-800">
-      <div
-        class="container mx-auto px-4 py-10 flex flex-col md:flex-row items-center justify-between gap-6"
-      >
-        <div>
-          <h3 class="text-lg font-bold text-white mb-2">وبلاگ من</h3>
-          <p class="text-sm text-slate-500">
-            ثبت ایده‌ها، تجربه‌ها و آموخته‌های مسیر توسعه نرم‌افزار.
-          </p>
+    <!-- ================= FOOTER ================= -->
+    <footer class="bg-slate-950 text-slate-400 border-t border-slate-800 mt-12">
+      <div class="container mx-auto px-4 py-12">
+        <!-- ساختار دو ستونی در دسکتاپ -->
+        <div
+          class="flex flex-col md:flex-row justify-between items-center md:items-start gap-8"
+        >
+          <!-- ستون توضیحات -->
+          <div class="max-w-sm text-center md:text-right">
+            <h3 class="text-lg font-bold text-black mb-2">وبلاگ من</h3>
+            <p class="text-sm text-slate-500 leading-relaxed">
+              ثبت ایده‌ها، تجربه‌ها و آموخته‌های مسیر توسعه نرم‌افزار.
+            </p>
+          </div>
+
+          <!-- ستون لینک‌ها -->
+          <nav class="flex flex-wrap justify-center gap-6 text-sm">
+            <a
+              href="#"
+              class="hover:text-indigo-400 transition-colors duration-200"
+              >درباره ما</a
+            >
+            <a
+              href="{% url 'ticket:ticket_create' %}"
+              class="hover:text-indigo-400 transition-colors duration-200"
+              >تماس با ما</a
+            >
+            <a
+              href="{% url 'accounts:login' %}"
+              class="hover:text-indigo-400 transition-colors duration-200"
+              >پنل نویسندگان</a
+            >
+          </nav>
         </div>
-        <div class="flex items-center gap-6 text-sm">
-          <a href="#" class="hover:text-white transition">درباره ما</a>
-          <a
-            href="{% url 'ticket:ticket_create' %}"
-            class="hover:text-white transition"
-            >تماس با ما</a
-          >
-          <a
-            href="{% url 'accounts:login' %}"
-            class="hover:text-white transition"
-            >پنل نویسندگان</a
-          >
+
+        <!-- خط جداکننده و کپی‌رایت -->
+        <div
+          class="mt-12 pt-8 border-t border-slate-800 text-center text-sm text-slate-600"
+        >
+          <p>© {% now "Y" %} — تمامی حقوق برای این وبلاگ محفوظ است.</p>
         </div>
-      </div>
-      <div
-        class="border-t border-slate-800 py-4 text-center text-sm text-slate-600"
-      >
-        © {% now "Y" %} — تمامی حقوق محفوظ است.
       </div>
     </footer>
   </body>

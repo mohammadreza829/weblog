@@ -1,514 +1,71 @@
-<!doctype html>
+{% extends 'base.html' %}
 {% load static %}
-<html lang="fa" dir="rtl">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>{% block title %}وبلاگ{% endblock %}</title>
 
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
+{% block title %}{{ post.title }} | وبلاگ{% endblock %}
 
-    <!-- Vazirmatn Font (فونت فارسی حرفه‌ای) -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap"
-      rel="stylesheet"
-    />
+{% block content %}
+<div class="container mx-auto px-4 py-12">
+    <div class="flex flex-col lg:flex-row gap-12">
+        
+        <!-- ستون اصلی: محتوای پست -->
+        <article class="lg:w-2/3">
+            <!-- هدر پست -->
+            <header class="mb-8">
+                <div class="flex items-center gap-2 text-sm text-indigo-600 mb-4">
+                    {% for category in post.category.all %}
+                        <span class="bg-indigo-50 px-3 py-1 rounded-full font-medium">{{ category.title }}</span>
+                    {% endfor %}
+                </div>
+                <h1 class="text-4xl md:text-5xl font-extrabold text-slate-900 leading-tight mb-6">
+                    {{ post.title }}
+                </h1>
+                <div class="flex items-center gap-4 text-slate-500 text-sm">
+                    <span>نوشته شده توسط: <span class="font-bold text-slate-700">{{ post.author.get_full_name }}</span></span>
+                    <span>•</span>
+                    <time>{{ post.published_date|date:"d F Y" }}</time>
+                </div>
+            </header>
 
-    <script>
-      tailwind.config = {
-        theme: {
-          extend: {
-            fontFamily: {
-              sans: ["Vazirmatn", "sans-serif"],
-            },
-            colors: {
-              brand: {
-                50: "#f0f4ff",
-                100: "#e0e9ff",
-                200: "#c7d6ff",
-                300: "#a4b8fc",
-                400: "#7c93f8",
-                500: "#5a6ff2",
-                600: "#4251e7",
-                700: "#3540ce",
-                800: "#2d37a7",
-                900: "#1e2470",
-              },
-              surface: {
-                50: "#f8f9fe",
-                100: "#f0f2fc",
-                200: "#e4e7f8",
-              },
-            },
-          },
-        },
-      };
-    </script>
-
-    <style>
-      * {
-        font-family: "Vazirmatn", sans-serif;
-      }
-
-      /* اسکرول‌بار شیک */
-      ::-webkit-scrollbar {
-        width: 6px;
-      }
-      ::-webkit-scrollbar-track {
-        background: #f0f2fc;
-      }
-      ::-webkit-scrollbar-thumb {
-        background: #a4b8fc;
-        border-radius: 10px;
-      }
-
-      /* انیمیشن ظاهر شدن */
-      @keyframes fadeUp {
-        from {
-          opacity: 0;
-          transform: translateY(16px);
-        }
-        to {
-          opacity: 1;
-          transform: translateY(0);
-        }
-      }
-      .fade-up {
-        animation: fadeUp 0.45s ease forwards;
-      }
-      .fade-up-delay-1 {
-        animation: fadeUp 0.45s 0.1s ease forwards;
-        opacity: 0;
-      }
-      .fade-up-delay-2 {
-        animation: fadeUp 0.45s 0.2s ease forwards;
-        opacity: 0;
-      }
-
-      /* هایلایت لینک اکتیو */
-      .nav-link {
-        position: relative;
-        transition: color 0.2s;
-      }
-      .nav-link::after {
-        content: "";
-        position: absolute;
-        bottom: -3px;
-        right: 0;
-        width: 0;
-        height: 2px;
-        background: #5a6ff2;
-        border-radius: 2px;
-        transition: width 0.25s ease;
-      }
-      .nav-link:hover::after {
-        width: 100%;
-      }
-
-      /* کارت پست */
-      .post-card {
-        transition:
-          transform 0.2s ease,
-          box-shadow 0.2s ease;
-      }
-      .post-card:hover {
-        transform: translateY(-4px);
-        box-shadow: 0 12px 32px rgba(90, 111, 242, 0.12);
-      }
-
-      /* دکمه‌های اصلی */
-      .btn-primary {
-        background: linear-gradient(135deg, #5a6ff2 0%, #7c93f8 100%);
-        transition:
-          opacity 0.2s,
-          transform 0.15s;
-      }
-      .btn-primary:hover {
-        opacity: 0.92;
-        transform: translateY(-1px);
-      }
-      .btn-primary:active {
-        transform: scale(0.98);
-      }
-
-      /* badge تگ */
-      .tag-badge {
-        transition:
-          background 0.18s,
-          color 0.18s;
-      }
-      .tag-badge:hover {
-        background: #5a6ff2;
-        color: white;
-      }
-    </style>
-
-    {% block extra_head %}{% endblock %}
-  </head>
-
-  <body class="bg-surface-50 text-gray-800 min-h-screen flex flex-col">
-    <!-- ===== HEADER ===== -->
-    <header
-      class="bg-white border-b border-surface-200 sticky top-0 z-50 shadow-sm"
-    >
-      <div class="max-w-6xl mx-auto px-4 sm:px-6">
-        <!-- ردیف اول: لوگو + جستجو + دکمه‌ها -->
-        <div class="flex items-center justify-between h-16 gap-4">
-          <!-- لوگو -->
-          <a
-            href="{% url 'blog:index' %}"
-            class="flex items-center gap-2 shrink-0"
-          >
-            <div
-              class="w-8 h-8 rounded-lg bg-brand-600 flex items-center justify-center"
-            >
-              <svg
-                class="w-4 h-4 text-white"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2.2"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.746 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"
-                />
-              </svg>
-            </div>
-            <span class="font-bold text-lg text-brand-800 hidden sm:block"
-              >وبلاگ جنگو</span
-            >
-          </a>
-
-          <!-- جستجو -->
-          <form
-            action="{% url 'blog:post_search' %}"
-            method="get"
-            class="flex-1 max-w-sm"
-          >
-            <div class="relative">
-              <input
-                type="text"
-                name="query"
-                placeholder="جستجو در مطالب..."
-                class="w-full bg-surface-100 border border-surface-200 rounded-xl py-2 pr-4 pl-10 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400 focus:border-transparent transition"
-              />
-              <button
-                type="submit"
-                class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-brand-600 transition"
-              >
-                <svg
-                  class="w-4 h-4"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  viewBox="0 0 24 24"
-                >
-                  <circle cx="11" cy="11" r="8" />
-                  <path stroke-linecap="round" d="m21 21-4.35-4.35" />
-                </svg>
-              </button>
-            </div>
-          </form>
-
-          <!-- دکمه‌های احراز هویت -->
-          <div class="flex items-center gap-2 shrink-0">
-            {% if user.is_authenticated %}
-            <a
-              href="{% url 'accounts:profile' %}"
-              class="flex items-center gap-1.5 text-sm text-gray-600 hover:text-brand-600 transition px-2 py-1.5 rounded-lg hover:bg-brand-50"
-            >
-              <div
-                class="w-7 h-7 rounded-full bg-brand-100 flex items-center justify-center text-brand-700 font-semibold text-xs"
-              >
-                {{ user.username|slice:":1"|upper }}
-              </div>
-              <span class="hidden md:block">{{ user.username }}</span>
-            </a>
-            <a
-              href="{% url 'accounts:logout' %}"
-              class="text-sm text-gray-500 hover:text-red-500 transition px-2 py-1.5 rounded-lg hover:bg-red-50"
-            >
-              خروج
-            </a>
-            {% else %}
-            <a
-              href="{% url 'accounts:login' %}"
-              class="text-sm text-gray-600 hover:text-brand-600 transition px-3 py-1.5 rounded-lg hover:bg-brand-50"
-            >
-              ورود
-            </a>
-            <a
-              href="{% url 'accounts:register' %}"
-              class="btn-primary text-white text-sm font-medium px-4 py-1.5 rounded-lg"
-            >
-              ثبت‌نام
-            </a>
+            <!-- تصویر شاخص -->
+            {% if post.image %}
+                <img src="{{ post.image.url }}" alt="{{ post.title }}" class="w-full h-auto rounded-2xl shadow-lg mb-10">
             {% endif %}
-          </div>
-        </div>
 
-        <!-- ردیف دوم: منوی ناوبری -->
-        <nav class="flex items-center gap-1 pb-3 overflow-x-auto">
-          <a
-            href="{% url 'blog:index' %}"
-            class="nav-link text-sm text-gray-600 hover:text-brand-600 px-3 py-1.5 rounded-lg hover:bg-brand-50 transition whitespace-nowrap"
-            >خانه</a
-          >
-          <a
-            href="{% url 'blog:post_list' %}"
-            class="nav-link text-sm text-gray-600 hover:text-brand-600 px-3 py-1.5 rounded-lg hover:bg-brand-50 transition whitespace-nowrap"
-            >همه مطالب</a
-          >
-          <a
-            href="{% url 'categories:category_list' %}"
-            class="nav-link text-sm text-gray-600 hover:text-brand-600 px-3 py-1.5 rounded-lg hover:bg-brand-50 transition whitespace-nowrap"
-            >دسته‌بندی‌ها</a
-          >
-          <a
-            href="{% url 'blog:popular_posts' %}"
-            class="nav-link text-sm text-gray-600 hover:text-brand-600 px-3 py-1.5 rounded-lg hover:bg-brand-50 transition whitespace-nowrap"
-            >پرخواننده‌ها</a
-          >
-          <a
-            href="{% url 'blog:recent_posts' %}"
-            class="nav-link text-sm text-gray-600 hover:text-brand-600 px-3 py-1.5 rounded-lg hover:bg-brand-50 transition whitespace-nowrap"
-            >جدیدترین‌ها</a
-          >
-          <a
-            href="{% url 'accounts:user_list' %}"
-            class="nav-link text-sm text-gray-600 hover:text-brand-600 px-3 py-1.5 rounded-lg hover:bg-brand-50 transition whitespace-nowrap"
-            >نویسندگان</a
-          >
-          <a
-            href="{% url 'ticket:ticket_create' %}"
-            class="nav-link text-sm text-gray-600 hover:text-brand-600 px-3 py-1.5 rounded-lg hover:bg-brand-50 transition whitespace-nowrap"
-            >پشتیبانی</a
-          >
-          {% if user.is_authenticated %}
-          <a
-            href="{% url 'blog:post_create' %}"
-            class="mr-auto btn-primary text-white text-sm font-medium px-4 py-1.5 rounded-lg flex items-center gap-1.5 whitespace-nowrap"
-          >
-            <svg
-              class="w-4 h-4"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2.5"
-              viewBox="0 0 24 24"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                d="M12 4v16m8-8H4"
-              />
-            </svg>
-            نوشتن مطلب
-          </a>
-          {% endif %} {% if user.is_staff %}
-          <a
-            href="{% url 'blog:dashboard' %}"
-            class="text-sm text-brand-600 font-medium px-3 py-1.5 rounded-lg border border-brand-200 hover:bg-brand-50 transition whitespace-nowrap"
-          >
-            داشبورد
-          </a>
-          {% endif %}
-        </nav>
-      </div>
-
-      <!-- نوار آمار سایت -->
-      <div class="bg-brand-600 text-white">
-        <div
-          class="max-w-6xl mx-auto px-4 sm:px-6 py-1.5 flex items-center gap-6 text-xs"
-        >
-          <span class="flex items-center gap-1.5">
-            <svg
-              class="w-3 h-3 opacity-70"
-              fill="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                d="M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"
-              />
-            </svg>
-            {{ total_posts }} مطلب
-          </span>
-          <span class="flex items-center gap-1.5">
-            <svg
-              class="w-3 h-3 opacity-70"
-              fill="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"
-              />
-            </svg>
-            {{ total_comments }} دیدگاه
-          </span>
-          <span class="flex items-center gap-1.5">
-            <svg
-              class="w-3 h-3 opacity-70"
-              fill="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"
-              />
-            </svg>
-            {{ total_users }} کاربر
-          </span>
-        </div>
-      </div>
-    </header>
-
-    <!-- ===== پیام‌های سیستم ===== -->
-    {% if messages %}
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-4">
-      {% for msg in messages %}
-      <div
-        class="flex items-start gap-3 p-4 rounded-xl mb-2 border {% if msg.tags == 'error' %}bg-red-50 border-red-200 text-red-700 {% elif msg.tags == 'success' %}bg-green-50 border-green-200 text-green-700 {% elif msg.tags == 'warning' %}bg-amber-50 border-amber-200 text-amber-700 {% else %}bg-brand-50 border-brand-200 text-brand-700{% endif %} fade-up text-sm"
-      >
-        <span>{{ msg }}</span>
-      </div>
-      {% endfor %}
-    </div>
-    {% endif %}
-
-    <!-- ===== MAIN CONTENT ===== -->
-    <main class="flex-1 max-w-6xl mx-auto w-full px-4 sm:px-6 py-8 fade-up">
-      {% block content %}{% endblock %}
-    </main>
-
-    <!-- ===== FOOTER ===== -->
-    <footer class="bg-white border-t border-surface-200 mt-auto">
-      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-10">
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-8 mb-8">
-          <!-- لوگو و توضیح -->
-          <div>
-            <div class="flex items-center gap-2 mb-3">
-              <div
-                class="w-7 h-7 rounded-lg bg-brand-600 flex items-center justify-center"
-              >
-                <svg
-                  class="w-4 h-4 text-white"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2.2"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.746 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"
-                  />
-                </svg>
-              </div>
-              <span class="font-bold text-brand-800">وبلاگ جنگو</span>
+            <!-- بدنه متن -->
+            <div class="prose prose-lg prose-slate max-w-none text-slate-700 leading-loose">
+                {{ post.content|safe }}
             </div>
-            <p class="text-sm text-gray-500 leading-relaxed">
-              محل به اشتراک‌گذاری ایده‌ها، تجربیات و دانش با جامعه فارسی‌زبان.
-            </p>
-          </div>
+        </article>
 
-          <!-- لینک‌های سریع -->
-          <div>
-            <h4 class="font-semibold text-gray-700 mb-3 text-sm">
-              دسترسی سریع
-            </h4>
-            <ul class="space-y-2">
-              <li>
-                <a
-                  href="{% url 'blog:post_list' %}"
-                  class="text-sm text-gray-500 hover:text-brand-600 transition"
-                  >همه مطالب</a
-                >
-              </li>
-              <li>
-                <a
-                  href="{% url 'categories:category_list' %}"
-                  class="text-sm text-gray-500 hover:text-brand-600 transition"
-                  >دسته‌بندی‌ها</a
-                >
-              </li>
-              <li>
-                <a
-                  href="{% url 'blog:popular_posts' %}"
-                  class="text-sm text-gray-500 hover:text-brand-600 transition"
-                  >پرخواننده‌ها</a
-                >
-              </li>
-              <li>
-                <a
-                  href="{% url 'ticket:ticket_create' %}"
-                  class="text-sm text-gray-500 hover:text-brand-600 transition"
-                  >تماس با ما</a
-                >
-              </li>
-            </ul>
-          </div>
+        <!-- سایدبار -->
+        <aside class="lg:w-1/3">
+            <div class="sticky top-24 space-y-8">
+                <!-- کارت نویسنده -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                    <h3 class="font-bold text-slate-900 mb-4">درباره نویسنده</h3>
+                    <div class="flex items-center gap-4">
+                        <div class="w-16 h-16 bg-slate-200 rounded-full flex items-center justify-center text-xl font-bold text-slate-500">
+                            {{ post.author.username|slice:":1"|upper }}
+                        </div>
+                        <div>
+                            <div class="font-bold text-slate-900">{{ post.author.get_full_name }}</div>
+                            <p class="text-xs text-slate-500 mt-1">مدیر وبلاگ و تولیدکننده محتوا</p>
+                        </div>
+                    </div>
+                </div>
 
-          <!-- حساب کاربری -->
-          <div>
-            <h4 class="font-semibold text-gray-700 mb-3 text-sm">
-              حساب کاربری
-            </h4>
-            <ul class="space-y-2">
-              {% if user.is_authenticated %}
-              <li>
-                <a
-                  href="{% url 'accounts:profile' %}"
-                  class="text-sm text-gray-500 hover:text-brand-600 transition"
-                  >پروفایل من</a
-                >
-              </li>
-              <li>
-                <a
-                  href="{% url 'blog:post_create' %}"
-                  class="text-sm text-gray-500 hover:text-brand-600 transition"
-                  >نوشتن مطلب</a
-                >
-              </li>
-              <li>
-                <a
-                  href="{% url 'accounts:logout' %}"
-                  class="text-sm text-gray-500 hover:text-red-500 transition"
-                  >خروج</a
-                >
-              </li>
-              {% else %}
-              <li>
-                <a
-                  href="{% url 'accounts:login' %}"
-                  class="text-sm text-gray-500 hover:text-brand-600 transition"
-                  >ورود</a
-                >
-              </li>
-              <li>
-                <a
-                  href="{% url 'accounts:register' %}"
-                  class="text-sm text-gray-500 hover:text-brand-600 transition"
-                  >ثبت‌نام</a
-                >
-              </li>
-              {% endif %}
-            </ul>
-          </div>
-        </div>
+                <!-- اشتراک‌گذاری -->
+                <div class="bg-indigo-900 p-6 rounded-2xl text-white">
+                    <h3 class="font-bold mb-4">به اشتراک بگذارید</h3>
+                    <div class="flex gap-2">
+                        <button class="flex-1 py-2 bg-indigo-800 rounded-lg text-sm hover:bg-indigo-700 transition">تلگرام</button>
+                        <button class="flex-1 py-2 bg-indigo-800 rounded-lg text-sm hover:bg-indigo-700 transition">توییتر</button>
+                    </div>
+                </div>
+            </div>
+        </aside>
+    </div>
 
-        <div
-          class="border-t border-surface-200 pt-6 flex flex-col sm:flex-row items-center justify-between gap-2"
-        >
-          <p class="text-xs text-gray-400">
-            © ۱۴۰۵ — وبلاگ جنگو. تمامی حقوق محفوظ است.
-          </p>
-          <p class="text-xs text-gray-400">ساخته شده با ❤️ و Django</p>
-        </div>
-      </div>
-    </footer>
-
-    {% block extra_js %}{% endblock %}
-  </body>
-</html>
+    <!-- بخش نظرات (در ادامه اضافه خواهیم کرد) -->
+</div>
+{% endblock %}
