@@ -1,14 +1,32 @@
 {% extends "base.html" %}
 
-{% block title %}لیست دسته‌بندی‌ها{% endblock %}
+{% block title %}دسته‌بندی‌ها{% endblock %}
 
 {% block content %}
-<h2>لیست دسته‌بندی‌ها</h2>
-<ul>
+<div class="fade-up">
+  <div class="mb-8">
+    <h1 class="text-3xl font-extrabold text-slate-900">دسته‌بندی‌ها</h1>
+    <p class="mt-2 text-slate-500">موضوع مورد علاقه‌تان را انتخاب کنید و نوشته‌های مرتبط را ببینید.</p>
+  </div>
+
+  <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
     {% for category in categories %}
-        <li><a href="{% url 'categories:category_detail' slug=category.slug %}">{{ category.name }}</a></li>
+      <a href="{% url 'categories:category-detail' slug=category.slug %}"
+         class="post-card group flex items-center gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
+        <div class="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-brand-50 text-brand-600 transition group-hover:bg-brand-600 group-hover:text-white">
+          <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 7h18M3 12h18M3 17h12"/></svg>
+        </div>
+        <div class="min-w-0">
+          <h3 class="truncate font-bold text-slate-800 group-hover:text-brand-700">{{ category.name }}</h3>
+          {% if category.description %}<p class="mt-0.5 truncate text-sm text-slate-500">{{ category.description|truncatechars:60 }}</p>{% endif %}
+          <span class="mt-1 inline-block text-xs text-slate-400">{{ category.posts.count }} نوشته</span>
+        </div>
+      </a>
     {% empty %}
-        <li>هیچ دسته‌ای وجود ندارد.</li>
+      <div class="col-span-full rounded-2xl border border-dashed border-slate-300 bg-slate-50 px-6 py-12 text-center text-slate-500">
+        هنوز دسته‌ای ثبت نشده است.
+      </div>
     {% endfor %}
-</ul>
+  </div>
+</div>
 {% endblock %}

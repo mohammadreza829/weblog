@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block title %}تیکت: {{ ticket.subject }}{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-3xl fade-up">
+
+  <nav class="mb-6 text-sm text-slate-500">
+    <a href="{% url 'blog:index' %}" class="hover:text-brand-600">خانه</a>
+    <span class="mx-1">/</span>
+    <a href="{% url 'ticket:ticket_create' %}" class="hover:text-brand-600">تیکت‌ها</a>
+    <span class="mx-1">/</span>
+    <span class="text-slate-700">#{{ ticket.pk }}</span>
+  </nav>
+
+  <div class="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
+    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 bg-slate-50 px-6 py-4">
+      <h1 class="text-xl font-extrabold text-slate-900">{{ ticket.subject }}</h1>
+      <div class="flex items-center gap-2">
+        {% if ticket.status == 'new' %}
+          <span class="rounded-full bg-blue-100 px-3 py-1 text-xs font-bold text-blue-700">{{ ticket.get_status_display }}</span>
+        {% elif ticket.status == 'in_progress' %}
+          <span class="rounded-full bg-amber-100 px-3 py-1 text-xs font-bold text-amber-700">{{ ticket.get_status_display }}</span>
+        {% elif ticket.status == 'answered' %}
+          <span class="rounded-full bg-green-100 px-3 py-1 text-xs font-bold text-green-700">{{ ticket.get_status_display }}</span>
+        {% else %}
+          <span class="rounded-full bg-slate-200 px-3 py-1 text-xs font-bold text-slate-600">{{ ticket.get_status_display }}</span>
+        {% endif %}
+
+        {% if ticket.priority == 'high' %}
+          <span class="rounded-full bg-red-100 px-3 py-1 text-xs font-bold text-red-700">اولویت: {{ ticket.get_priority_display }}</span>
+        {% elif ticket.priority == 'medium' %}
+          <span class="rounded-full bg-orange-100 px-3 py-1 text-xs font-bold text-orange-700">اولویت: {{ ticket.get_priority_display }}</span>
+        {% else %}
+          <span class="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-600">اولویت: {{ ticket.get_priority_display }}</span>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="px-6 py-5">
+      <p class="whitespace-pre-line leading-8 text-slate-700">{{ ticket.message }}</p>
+    </div>
+
+    <div class="flex flex-wrap gap-x-6 gap-y-2 border-t border-slate-100 bg-slate-50 px-6 py-4 text-sm text-slate-500">
+      <span><span class="font-semibold text-slate-700">نام:</span> {{ ticket.name }}</span>
+      <span><span class="font-semibold text-slate-700">ایمیل:</span> {{ ticket.email }}</span>
+      <span><span class="font-semibold text-slate-700">موبایل:</span> {{ ticket.mobile }}</span>
+      <span><span class="font-semibold text-slate-700">تاریخ:</span> {{ ticket.created_at }}</span>
+    </div>
+  </div>
+
+  <div class="mt-8">
+    <h2 class="mb-4 flex items-center gap-2 text-lg font-extrabold text-slate-900">
+      <svg class="h-5 w-5 text-brand-500" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 8h10M7 12h6m-6 8l-3 1 1-4A8 8 0 1121 12a8 8 0 01-14 5z"/></svg>
+      پاسخ‌ها
+      <span class="text-sm font-medium text-slate-400">({{ replies.count }})</span>
+    </h2>
+
+    <div class="space-y-4">
+      {% for reply in replies %}
+        <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div class="mb-2 flex items-center gap-2">
+            <div class="grid h-8 w-8 place-items-center rounded-full bg-brand-100 text-xs font-bold text-brand-700">
+              {% if reply.user %}{{ reply.user.username|first|upper }}{% else %}م{% endif %}
+            </div>
+            <span class="text-sm font-bold text-slate-800">{% if reply.user %}{{ reply.user.username }}{% else %}کاربر مهمان{% endif %}</span>
+            <span class="text-xs text-slate-400">{{ reply.created_at }}</span>
+          </div>
+          <p class="whitespace-pre-line leading-7 text-slate-600">{{ reply.message }}</p>
+        </div>
+      {% empty %}
+        <div class="rounded-2xl border border-dashed border-slate-300 bg-slate-50 px-6 py-8 text-center text-sm text-slate-500">
+          هنوز پاسخی ثبت نشده است.
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="mt-8 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+    <h3 class="mb-4 text-base font-extrabold text-slate-900">ثبت پاسخ جدید</h3>
+    <form method="post" action="{% url 'ticket:ticket_reply' pk=ticket.pk %}" novalidate class="space-y-4">
+      {% csrf_token %}
+      <div>
+        <label for="{{ reply_form.message.id_for_label }}">متن پاسخ</label>
+        {{ reply_form.message }}
+        {{ reply_form.message.errors }}
+      </div>
+      <div class="flex justify-end">
+        <button type="submit" class="inline-flex items-center gap-2 rounded-xl bg-brand-600 px-6 py-2.5 text-sm font-bold text-white shadow-lg shadow-brand-600/25 transition hover:bg-brand-700 active:scale-95">
+          ارسال پاسخ
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
