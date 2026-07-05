@@ -1,31 +1,26 @@
-{% extends "base.html" %}
+{% extends 'base.html' %}
 
 {% block title %}دسته‌های اصلی{% endblock %}
 
 {% block content %}
-<div class="fade-up">
-  <div class="mb-8">
-    <h1 class="text-3xl font-extrabold text-slate-900">دسته‌های اصلی</h1>
-    <p class="mt-2 text-slate-500">دسته‌بندی‌های سطح اول وبلاگ.</p>
-  </div>
+<div class="page-head">
+  <h1>📂 دسته‌های اصلی</h1>
+  <p>موضوعات اصلی وبلاگ</p>
+</div>
 
-  <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+{% if categories %}
+  <div class="card-grid">
     {% for category in categories %}
-      <a href="{% url 'categories:category-detail' slug=category.slug %}"
-         class="post-card group flex items-center gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
-        <div class="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-brand-50 text-brand-600 transition group-hover:bg-brand-600 group-hover:text-white">
-          <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h7"/></svg>
-        </div>
-        <div class="min-w-0">
-          <h3 class="truncate font-bold text-slate-800 group-hover:text-brand-700">{{ category.name }}</h3>
-          <span class="mt-1 inline-block text-xs text-slate-400">{{ category.get_children.count }} زیردسته</span>
-        </div>
+      <a href="{% url 'blog:category_posts' category.slug %}" class="card card-pad">
+        <b style="color:var(--text)">{{ category.name }}</b>
+        {% if category.description %}<div class="text-muted text-sm mt-2">{{ category.description|truncatechars:80 }}</div>{% endif %}
       </a>
-    {% empty %}
-      <div class="col-span-full rounded-2xl border border-dashed border-slate-300 bg-slate-50 px-6 py-12 text-center text-slate-500">
-        هیچ دسته‌ی اصلی‌ای وجود ندارد.
-      </div>
     {% endfor %}
   </div>
-</div>
+{% else %}
+  <div class="empty-state">
+    <div class="icon">📂</div>
+    <p>هنوز دسته‌بندی ثبت نشده است.</p>
+  </div>
+{% endif %}
 {% endblock %}

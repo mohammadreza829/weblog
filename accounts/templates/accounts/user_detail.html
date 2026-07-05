@@ -1,69 +1,73 @@
-{% extends "base.html" %}
+{% extends 'base.html' %}
+{% load static %}
 
-{% block title %}پروفایل {{ user_obj.username }}{% endblock %}
+{% block title %}{{ user_obj.get_full_name|default:user_obj.username }}{% endblock %}
 
 {% block content %}
-
-<h2>پروفایل {{ user_obj.username }}</h2>
-
-<!-- اطلاعات کاربر -->
-<div style="margin-bottom: 20px;">
-
-    {% if user_obj.profile.avatar %}
-        <img src="{{ user_obj.profile.avatar.url }}" alt="Avatar"
-             style="max-width: 150px; border-radius: 8px; margin-bottom: 10px;">
+<div class="card" style="overflow:visible">
+  <div class="profile-cover">
+    {% if user_obj.profile %}
+      <img src="{{ user_obj.profile.get_cover_url }}" alt="">
+    {% else %}
+      <img src="{% static 'images/default-cover.jpg' %}" alt="">
     {% endif %}
-
-    <p><strong>نام:</strong> {{ user_obj.profile.first_name }}</p>
-    <p><strong>نام خانوادگی:</strong> {{ user_obj.profile.last_name }}</p>
-    <p><strong>بیوگرافی:</strong> {{ user_obj.profile.bio }}</p>
-
-    <p><strong>تاریخ عضویت:</strong> {{ user_obj.date_joined|date:"Y/m/d" }}</p>
-
-    <p><strong>تعداد پست‌ها:</strong> {{ posts.count }}</p>
-    <p><strong>تعداد دیدگاه‌ها:</strong> {{ comments.count }}</p>
-
-    {% if user_obj.profile.website %}
-        <p><strong>وب‌سایت:</strong>
-            <a href="{{ user_obj.profile.website }}" target="_blank">
-                {{ user_obj.profile.website }}
-            </a>
-        </p>
+  </div>
+  <div class="profile-head">
+    {% if user_obj.profile %}
+      <img src="{{ user_obj.profile.get_avatar_url }}" alt="{{ user_obj.username }}" class="avatar">
+    {% else %}
+      <img src="{% static 'images/default-avatar.png' %}" alt="" class="avatar">
     {% endif %}
+    <div class="info">
+      <h1>{{ user_obj.get_full_name|default:user_obj.username }}</h1>
+      <div class="sub">@{{ user_obj.username }}{% if user_obj.profile.location %} · 📍 {{ user_obj.profile.location }}{% endif %}</div>
+    </div>
+  </div>
+  <div class="profile-stats">
+    <span><b>{{ posts|length }}</b> پست منتشر شده</span>
+    <span>📅 عضویت از {{ user_obj.date_joined|date:'j F Y' }}</span>
+  </div>
+  {% if user_obj.profile.bio %}
+    <div class="card-pad" style="padding-top:16px">
+      <p class="text-muted" style="margin:0">{{ user_obj.profile.bio }}</p>
+    </div>
+  {% else %}
+    <div style="height:20px"></div>
+  {% endif %}
 </div>
 
-<hr>
+<section class="mt-8">
+  <div class="section-head"><h2>پست‌های {{ user_obj.username }}</h2></div>
+  {% if posts %}
+    <div class="card-grid">
+      {% for post in posts %}
+        {% include 'includes/post_card.html' %}
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <div class="icon">📝</div>
+      <p>هنوز پستی منتشر نکرده است.</p>
+    </div>
+  {% endif %}
+</section>
 
-<!-- لیست پست‌های کاربر -->
-<h3>پست‌های منتشرشده توسط {{ user_obj.username }}</h3>
-
-<ul>
-    {% for post in posts %}
-        <li>
-            <a href="{% url 'blog:post_detail' slug=post.slug %}">
-                {{ post.title }}
-            </a>
-            <small style="color: gray;">— {{ post.published_at|date:"Y/m/d" }}</small>
-        </li>
-    {% empty %}
-        <li>این کاربر هنوز پستی منتشر نکرده است.</li>
+{% if comments %}
+<section class="mt-8">
+  <div class="section-head"><h2>آخرین دیدگاه‌ها</h2></div>
+  <div class="card card-pad">
+    {% for comment in comments %}
+      <div class="comment">
+        <div style="min-width:0">
+          <div class="c-head">
+            <span class="c-name">در پاسخ به: <a href="{{ comment.post.get_absolute_url }}">{{ comment.post.title|truncatechars:50 }}</a></span>
+            <span class="c-date">{{ comment.created_at|date:'j F Y' }}</span>
+          </div>
+          <p class="c-body">{{ comment.body|truncatechars:150 }}</p>
+        </div>
+      </div>
     {% endfor %}
-</ul>
-
-<hr>
-
-<!-- لیست دیدگاه‌ها -->
-<h3>آخرین دیدگاه‌ها</h3>
-
-<ul>
-    {% for c in comments %}
-        <li>
-            {{ c.body|truncatewords:10 }}
-            <small style="color: gray;">— {{ c.created_at|date:"Y/m/d" }}</small>
-        </li>
-    {% empty %}
-        <li>این کاربر هنوز دیدگاهی ثبت نکرده است.</li>
-    {% endfor %}
-</ul>
-
+  </div>
+</section>
+{% endif %}
 {% endblock %}

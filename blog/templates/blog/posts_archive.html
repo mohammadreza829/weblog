@@ -1,41 +1,24 @@
-{% extends "base.html" %}
+{% extends 'base.html' %}
 
-{% block title %}پست‌های محبوب{% endblock %}
+{% block title %}آرشیو سال {{ year }}{% endblock %}
 
 {% block content %}
+<div class="page-head">
+  <h1>🗄️ آرشیو سال {{ year }}</h1>
+  <p>{{ page_obj.paginator.count }} مقاله در این سال منتشر شده است</p>
+</div>
 
-<h2>پست‌های محبوب</h2>
-
-<p style="color: gray; margin-bottom: 15px;">
-    پست‌ها بر اساس بیشترین تعداد بازدید مرتب شده‌اند.
-</p>
-
-<ul>
+{% if posts %}
+  <div class="card-grid">
     {% for post in posts %}
-        <li style="margin-bottom: 15px;">
-
-            <!-- عنوان پست -->
-            <a href="{% url 'blog:post_detail' slug=post.slug %}">
-                {{ post.title }}
-            </a>
-
-            <!-- اطلاعات پست -->
-            <small style="color: gray;">
-                — بازدید: {{ post.views_count }}
-                — تاریخ: {{ post.published_at|date:"Y/m/d" }}
-            </small>
-
-            <!-- خلاصه پست -->
-            {% if post.excerpt %}
-                <p style="margin: 5px 0; color: #555;">
-                    {{ post.excerpt|truncatechars:120 }}
-                </p>
-            {% endif %}
-
-        </li>
-    {% empty %}
-        <li>هیچ پست محبوبی یافت نشد.</li>
+      {% include 'includes/post_card.html' %}
     {% endfor %}
-</ul>
-
+  </div>
+  {% include 'includes/pagination.html' %}
+{% else %}
+  <div class="empty-state">
+    <div class="icon">🗄️</div>
+    <p>در سال {{ year }} مقاله‌ای منتشر نشده است.</p>
+  </div>
+{% endif %}
 {% endblock %}

@@ -1,0 +1,31 @@
+{% load static %}
+<article class="card post-card">
+  <a href="{{ post.get_absolute_url }}" tabindex="-1" aria-hidden="true">
+    {% if post.featured_image %}
+      <img src="{{ post.featured_image.url }}" alt="{{ post.title }}" class="thumb" loading="lazy">
+    {% else %}
+      <img src="{% static 'images/post-placeholder.jpg' %}" alt="" class="thumb" loading="lazy">
+    {% endif %}
+  </a>
+  <div class="body">
+    <div class="flex items-center gap-2 flex-wrap">
+      {% if post.category %}
+        <a href="{% url 'blog:category_posts' post.category.slug %}" class="badge badge-blue">{{ post.category.name }}</a>
+      {% endif %}
+      {% if post.status == 'pending' %}<span class="badge badge-orange">در انتظار بررسی</span>{% endif %}
+      {% if post.status == 'draft' %}<span class="badge badge-gray">پیش‌نویس</span>{% endif %}
+      {% if post.status == 'rejected' %}<span class="badge badge-red">رد شده</span>{% endif %}
+    </div>
+    <h3><a href="{{ post.get_absolute_url }}">{{ post.title }}</a></h3>
+    {% if post.excerpt %}
+      <p class="excerpt">{{ post.excerpt|truncatechars:120 }}</p>
+    {% else %}
+      <p class="excerpt">{{ post.content|striptags|truncatechars:120 }}</p>
+    {% endif %}
+    <div class="meta">
+      <span>✍️ {{ post.author.get_full_name|default:post.author.username }}</span>
+      {% if post.published_at %}<span>📅 {{ post.published_at|date:'j F Y' }}</span>{% else %}<span>📅 {{ post.created_at|date:'j F Y' }}</span>{% endif %}
+      {% if post.reading_time %}<span>⏱️ {{ post.reading_time }} دقیقه</span>{% endif %}
+    </div>
+  </div>
+</article>

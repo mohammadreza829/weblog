@@ -1,41 +1,23 @@
-{% extends "base.html" %}
+{% extends 'base.html' %}
 
-{% block title %}پست‌های اخیر{% endblock %}
+{% block title %}تازه‌های هفته{% endblock %}
 
 {% block content %}
+<div class="page-head">
+  <h1>🆕 تازه‌های هفته</h1>
+  <p>مقالات منتشر شده در ۷ روز گذشته</p>
+</div>
 
-<h2>پست‌های اخیر</h2>
-
-<p style="color: gray; margin-bottom: 15px;">
-    پست‌هایی که در ۷ روز گذشته منتشر شده‌اند.
-</p>
-
-<ul>
+{% if posts %}
+  <div class="card-grid">
     {% for post in posts %}
-        <li style="margin-bottom: 15px;">
-
-            <!-- عنوان پست -->
-            <a href="{% url 'blog:post_detail' slug=post.slug %}">
-                {{ post.title }}
-            </a>
-
-            <!-- اطلاعات پست -->
-            <small style="color: gray;">
-                — {{ post.published_at|date:"Y/m/d" }}
-                — بازدید: {{ post.views_count }}
-            </small>
-
-            <!-- خلاصه پست -->
-            {% if post.excerpt %}
-                <p style="margin: 5px 0; color: #555;">
-                    {{ post.excerpt|truncatechars:120 }}
-                </p>
-            {% endif %}
-
-        </li>
-    {% empty %}
-        <li>در ۷ روز گذشته هیچ پستی منتشر نشده است.</li>
+      {% include 'includes/post_card.html' %}
     {% endfor %}
-</ul>
-
+  </div>
+{% else %}
+  <div class="empty-state">
+    <div class="icon">📆</div>
+    <p>در هفته گذشته مقاله جدیدی منتشر نشده است. <a href="{% url 'blog:post_list' %}">همه مقالات را ببینید</a></p>
+  </div>
+{% endif %}
 {% endblock %}

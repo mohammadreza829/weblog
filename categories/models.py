@@ -1,6 +1,7 @@
 from django.db import models
 from django.urls import reverse
 from django.utils.text import slugify
+from django.utils.crypto import get_random_string
 
 """مدل دسته‌بندی"""
 
@@ -71,7 +72,7 @@ class Category(models.Model):
 
     def save(self, *args, **kwargs):
         if not self.slug:
-            self.slug = slugify(self.name, allow_unicode=True)
+            self.slug = slugify(self.name) or "category-" + get_random_string(6).lower()
         super().save(*args, **kwargs)
 
     def get_absolute_url(self):

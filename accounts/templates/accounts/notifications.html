@@ -1,20 +1,31 @@
-{% extends "base.html" %}
+{% extends 'base.html' %}
 
-{% block title %}نوتیفیکیشن‌ها{% endblock %}
+{% block title %}اعلان‌ها{% endblock %}
 
 {% block content %}
+<div class="container-narrow" style="padding-inline:0">
+  <div class="page-head">
+    <h1>🔔 اعلان‌ها</h1>
+    <p>آخرین اعلان‌های حساب کاربری شما</p>
+  </div>
 
-<h2>نوتیفیکیشن‌ها</h2>
-
-<ul>
-    {% for n in notes %}
-        <li style="margin-bottom: 10px; {% if not n.is_read %}font-weight: bold;{% endif %}">
-            {{ n.message }}
-            <small style="color: gray;">— {{ n.created_at|date:"Y/m/d H:i" }}</small>
-        </li>
-    {% empty %}
-        <li>هیچ نوتیفیکیشنی ندارید.</li>
-    {% endfor %}
-</ul>
-
+  {% if notes %}
+    <div class="card">
+      {% for note in notes %}
+        <div class="notif-item{% if not note.is_read %} unread{% endif %}">
+          <span class="n-icon">{% if not note.is_read %}🔵{% else %}🔔{% endif %}</span>
+          <div style="min-width:0">
+            <p>{{ note.message }}</p>
+            <span class="n-date">{{ note.created_at|date:'j F Y — H:i' }}</span>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <div class="icon">🔕</div>
+      <p>اعلانی وجود ندارد.</p>
+    </div>
+  {% endif %}
+</div>
 {% endblock %}

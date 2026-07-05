@@ -1,0 +1,13 @@
+{% comment %}قطعه مورد استفاده تگ latest_posts — این فایل قبلاً وجود نداشت و باعث خطا می‌شد{% endcomment %}
+<ul style="list-style:none; margin:0; padding:0; display:grid; gap:10px">
+  {% for post in latest_posts %}
+    <li>
+      <a href="{{ post.get_absolute_url }}">{{ post.title }}</a>
+      <div class="meta">
+        {% if post.published_at %}<span>{{ post.published_at|date:'j F Y' }}</span>{% endif %}
+      </div>
+    </li>
+  {% empty %}
+    <li class="text-muted text-sm">مقاله‌ای یافت نشد.</li>
+  {% endfor %}
+</ul>

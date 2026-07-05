@@ -1,16 +1,40 @@
-{% extends "base.html" %}
+{% extends 'base.html' %}
 
-{% block title %}ایجاد/ویرایش پست{% endblock %}
+{% block title %}{% if is_edit %}ویرایش پست{% else %}نوشتن پست جدید{% endif %}{% endblock %}
 
 {% block content %}
+<div class="container-narrow" style="padding-inline:0">
+  <div class="page-head">
+    <h1>{% if is_edit %}✏️ ویرایش پست{% else %}✍️ نوشتن پست جدید{% endif %}</h1>
+    <p>{% if user.is_staff %}پست شما بلافاصله منتشر می‌شود.{% else %}پست شما پس از تایید مدیر منتشر خواهد شد.{% endif %}</p>
+  </div>
 
-<h2>ایجاد یا ویرایش پست</h2>
+  <div class="card card-pad">
+    <form method="post" enctype="multipart/form-data" novalidate>
+      {% csrf_token %}
 
-<form method="post" enctype="multipart/form-data">
-    {% csrf_token %}
-    {{ form.as_p }}
+      {% if form.non_field_errors %}
+        <div class="alert alert-error mb-4">{{ form.non_field_errors }}</div>
+      {% endif %}
 
-    <button type="submit">ذخیره</button>
-</form>
+      {% for field in form %}
+        <div class="form-field">
+          <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} *{% endif %}</label>
+          {{ field }}
+          {% if field.help_text %}<div class="help">{{ field.help_text }}</div>{% endif %}
+          {% for error in field.errors %}<div class="error">{{ error }}</div>{% endfor %}
+        </div>
+      {% endfor %}
 
+      <div class="flex gap-3 mt-6">
+        <button type="submit" class="btn btn-primary">{% if is_edit %}ذخیره تغییرات{% else %}ارسال پست{% endif %}</button>
+        {% if is_edit %}
+          <a href="{{ post.get_absolute_url }}" class="btn btn-ghost">انصراف</a>
+        {% else %}
+          <a href="{% url 'blog:post_list' %}" class="btn btn-ghost">انصراف</a>
+        {% endif %}
+      </div>
+    </form>
+  </div>
+</div>
 {% endblock %}

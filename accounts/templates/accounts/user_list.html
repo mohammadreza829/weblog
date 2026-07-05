@@ -1,21 +1,43 @@
-{% extends "base.html" %}
+{% extends 'base.html' %}
+{% load static %}
 
-{% block title %}لیست کاربران{% endblock %}
+{% block title %}نویسندگان{% endblock %}
 
 {% block content %}
+<div class="page-head text-center">
+  <h1>👥 نویسندگان وبلاگ</h1>
+  <p>با نویسندگان و اعضای وبلاگ آشنا شوید</p>
+</div>
 
-<h2>لیست کاربران</h2>
+<div class="container-narrow mb-8" style="padding-inline:0">
+  <form method="get" class="search-bar">
+    <input type="search" name="q" value="{% if query %}{{ query }}{% endif %}" placeholder="جستجوی نام کاربری یا نام…" aria-label="جستجوی کاربر">
+    <button type="submit" class="btn btn-primary">جستجو</button>
+  </form>
+</div>
 
-<ul>
-    {% for u in users %}
-        <li>
-            <a href="{% url 'accounts:user_detail' username=u.username %}">
-                {{ u.username }}
-            </a>
-        </li>
+{% if page_obj %}
+  <div class="card-grid-4">
+    {% for u in page_obj %}
+      <a href="{% url 'accounts:user_detail' u.username %}" class="card card-pad text-center">
+        {% if u.profile %}
+          <img src="{{ u.profile.get_avatar_url }}" alt="{{ u.username }}" class="avatar" style="width:72px;height:72px;margin:0 auto 12px">
+        {% else %}
+          <img src="{% static 'images/default-avatar.png' %}" alt="" class="avatar" style="width:72px;height:72px;margin:0 auto 12px">
+        {% endif %}
+        <b style="color:var(--text)">{{ u.get_full_name|default:u.username }}</b>
+        <div class="text-muted text-sm">@{{ u.username }}</div>
+        {% if u.profile %}
+          <div class="text-muted text-sm mt-2">📝 {{ u.profile.posts_count }} پست</div>
+        {% endif %}
+      </a>
     {% empty %}
-        <li>هیچ کاربری یافت نشد.</li>
+      <div class="empty-state" style="grid-column:1/-1">
+        <div class="icon">🤷</div>
+        <p>کاربری پیدا نشد.</p>
+      </div>
     {% endfor %}
-</ul>
-
+  </div>
+  {% include 'includes/pagination.html' %}
+{% endif %}
 {% endblock %}

@@ -117,7 +117,7 @@ class Profile(models.Model):
         return f'پروفایل {self.user.username}'
 
     def get_absolute_url(self):
-        return reverse('accounts:profile', kwargs={'username': self.user.username})
+        return reverse('accounts:profile_detail', kwargs={'username': self.user.username})
 
     def get_full_name(self):
         return self.user.get_full_name() or self.user.username

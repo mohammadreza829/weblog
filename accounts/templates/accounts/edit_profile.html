@@ -1,16 +1,46 @@
-{% extends "base.html" %}
+{% extends 'base.html' %}
 
 {% block title %}ویرایش پروفایل{% endblock %}
 
 {% block content %}
+<div class="container-narrow" style="padding-inline:0">
+  <div class="page-head">
+    <h1>⚙️ ویرایش پروفایل</h1>
+    <p>اطلاعات حساب کاربری و پروفایل خود را به‌روز کنید</p>
+  </div>
 
-<h2>ویرایش پروفایل</h2>
-
-<form method="post" enctype="multipart/form-data">
+  <form method="post" enctype="multipart/form-data" novalidate>
     {% csrf_token %}
-    {{ form.as_p }}
 
-    <button type="submit">ذخیره تغییرات</button>
-</form>
+    <div class="card card-pad mb-6">
+      <h2 style="font-size:1.1rem">اطلاعات حساب</h2>
+      {% for field in user_form %}
+        {% if field.name != 'password' %}
+          <div class="form-field">
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% for error in field.errors %}<div class="error">{{ error }}</div>{% endfor %}
+          </div>
+        {% endif %}
+      {% endfor %}
+    </div>
 
+    <div class="card card-pad mb-6">
+      <h2 style="font-size:1.1rem">اطلاعات پروفایل</h2>
+      {% for field in profile_form %}
+        <div class="form-field">
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {% if field.help_text %}<div class="help">{{ field.help_text }}</div>{% endif %}
+          {% for error in field.errors %}<div class="error">{{ error }}</div>{% endfor %}
+        </div>
+      {% endfor %}
+    </div>
+
+    <div class="flex gap-3">
+      <button type="submit" class="btn btn-primary">ذخیره تغییرات</button>
+      <a href="{% url 'accounts:profile' %}" class="btn btn-ghost">انصراف</a>
+    </div>
+  </form>
+</div>
 {% endblock %}

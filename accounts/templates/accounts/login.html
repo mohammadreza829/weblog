@@ -1,21 +1,37 @@
-{% extends "base.html" %}
+{% extends 'base.html' %}
 
 {% block title %}ورود{% endblock %}
 
 {% block content %}
+<div class="auth-card card">
+  <div class="card-pad">
+    <h1>ورود به حساب کاربری</h1>
+    <p class="sub">خوش برگشتید! 👋</p>
 
-<h2>ورود به حساب کاربری</h2>
+    <form method="post" novalidate>
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ request.GET.next }}">
 
-<form method="post">
-    {% csrf_token %}
-    {{ form.as_p }}
+      {% if form.non_field_errors %}
+        <div class="alert alert-error mb-4">نام کاربری یا رمز عبور اشتباه است.</div>
+      {% endif %}
 
-    <button type="submit">ورود</button>
-</form>
+      <div class="form-field">
+        <label for="id_username">نام کاربری</label>
+        <input type="text" name="username" id="id_username" required autofocus autocomplete="username" placeholder="نام کاربری شما">
+        {% for error in form.username.errors %}<div class="error">{{ error }}</div>{% endfor %}
+      </div>
 
-<p style="margin-top: 10px;">
-    حساب کاربری ندارید؟
-    <a href="{% url 'accounts:register' %}">ثبت‌نام کنید</a>
-</p>
+      <div class="form-field">
+        <label for="id_password">رمز عبور</label>
+        <input type="password" name="password" id="id_password" required autocomplete="current-password" placeholder="••••••••">
+        {% for error in form.password.errors %}<div class="error">{{ error }}</div>{% endfor %}
+      </div>
 
+      <button type="submit" class="btn btn-primary btn-block mt-4">ورود</button>
+    </form>
+
+    <p class="alt">حساب کاربری ندارید؟ <a href="{% url 'accounts:register' %}">ثبت‌نام کنید</a></p>
+  </div>
+</div>
 {% endblock %}

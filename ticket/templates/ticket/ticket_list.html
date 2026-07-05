@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+
+{% block title %}تیکت‌های من{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div class="flex items-center justify-between flex-wrap gap-3">
+    <div>
+      <h1>🎫 {% if user.is_staff %}همه تیکت‌ها{% else %}تیکت‌های من{% endif %}</h1>
+      <p>پیگیری درخواست‌های پشتیبانی</p>
+    </div>
+    <a href="{% url 'ticket:ticket_create' %}" class="btn btn-primary">+ تیکت جدید</a>
+  </div>
+</div>
+
+{% if tickets %}
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr><th>#</th><th>موضوع</th>{% if user.is_staff %}<th>نام</th>{% endif %}<th>وضعیت</th><th>اولویت</th><th>آخرین به‌روزرسانی</th></tr>
+      </thead>
+      <tbody>
+        {% for ticket in tickets %}
+        <tr>
+          <td class="text-muted">{{ ticket.pk }}</td>
+          <td><a href="{% url 'ticket:ticket_detail' ticket.pk %}">{{ ticket.subject|truncatechars:60 }}</a></td>
+          {% if user.is_staff %}<td>{{ ticket.name }}</td>{% endif %}
+          <td>
+            {% if ticket.status == 'new' %}<span class="badge badge-blue">جدید</span>
+            {% elif ticket.status == 'in_progress' %}<span class="badge badge-orange">در حال بررسی</span>
+            {% elif ticket.status == 'answered' %}<span class="badge badge-green">پاسخ داده شده</span>
+            {% else %}<span class="badge badge-gray">بسته</span>{% endif %}
+          </td>
+          <td>
+            {% if ticket.priority == 'high' %}<span class="badge badge-red">فوری</span>
+            {% elif ticket.priority == 'medium' %}<span class="badge badge-orange">متوسط</span>
+            {% else %}<span class="badge badge-gray">کم</span>{% endif %}
+          </td>
+          <td class="text-muted">{{ ticket.updated_at|date:'j F Y' }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="empty-state">
+    <div class="icon">🎫</div>
+    <p>هنوز تیکتی ثبت نکرده‌اید. <a href="{% url 'ticket:ticket_create' %}">اولین تیکت را ثبت کنید</a></p>
+  </div>
+{% endif %}
+{% endblock %}

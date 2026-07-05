@@ -1,78 +1,107 @@
-{% extends "base.html" %}
+{% extends 'base.html' %}
 
 {% block title %}داشبورد مدیریت{% endblock %}
 
 {% block content %}
-
-<h2>داشبورد مدیریت</h2>
-
-<div style="display: flex; flex-wrap: wrap; gap: 15px; margin-top: 20px;">
-
-    <!-- آمار پست‌ها -->
-    <div style="flex: 1; min-width: 250px; background: #fff; padding: 15px; border-radius: 8px; border: 1px solid #ddd;">
-        <h3>پست‌ها</h3>
-        <p>کل پست‌ها: {{ stats.total_posts }}</p>
-        <p>منتشر شده: {{ stats.published_posts }}</p>
-        <p>پیش‌نویس: {{ stats.draft_posts }}</p>
-        <p>در انتظار تأیید: {{ stats.pending_posts }}</p>
-    </div>
-
-    <!-- آمار کاربران -->
-    <div style="flex: 1; min-width: 250px; background: #fff; padding: 15px; border-radius: 8px; border: 1px solid #ddd;">
-        <h3>کاربران</h3>
-        <p>تعداد کاربران: {{ stats.total_users }}</p>
-    </div>
-
-    <!-- آمار تیکت‌ها -->
-    <div style="flex: 1; min-width: 250px; background: #fff; padding: 15px; border-radius: 8px; border: 1px solid #ddd;">
-        <h3>تیکت‌ها</h3>
-        <p>کل تیکت‌ها: {{ stats.total_tickets }}</p>
-        <p>باز: {{ stats.open_tickets }}</p>
-        <p>بسته: {{ stats.closed_tickets }}</p>
-    </div>
-
+<div class="page-head">
+  <h1>📊 داشبورد مدیریت</h1>
+  <p>نمای کلی وضعیت وبلاگ</p>
 </div>
 
-<hr>
+<div class="card-grid-4 mb-8">
+  <div class="card stat-card accent">
+    <span class="label">کل پست‌ها</span>
+    <span class="value">{{ stats.total_posts }}</span>
+  </div>
+  <div class="card stat-card green">
+    <span class="label">منتشر شده</span>
+    <span class="value">{{ stats.published_posts }}</span>
+  </div>
+  <div class="card stat-card orange">
+    <span class="label">در انتظار بررسی</span>
+    <span class="value">{{ stats.pending_posts }}</span>
+  </div>
+  <div class="card stat-card red">
+    <span class="label">رد شده</span>
+    <span class="value">{{ stats.rejected_posts }}</span>
+  </div>
+  <div class="card stat-card">
+    <span class="label">کاربران</span>
+    <span class="value">{{ stats.total_users }}</span>
+  </div>
+  <div class="card stat-card">
+    <span class="label">دیدگاه‌ها (در انتظار تایید)</span>
+    <span class="value">{{ stats.total_comments }} <small style="font-size:.9rem; color:var(--orange)">({{ stats.pending_comments }})</small></span>
+  </div>
+  <div class="card stat-card orange">
+    <span class="label">تیکت‌های باز</span>
+    <span class="value">{{ stats.open_tickets }}</span>
+  </div>
+  <div class="card stat-card">
+    <span class="label">تیکت‌های پاسخ داده/بسته</span>
+    <span class="value">{{ stats.closed_tickets }}</span>
+  </div>
+</div>
 
-<!-- آخرین پست‌ها -->
-<h3>آخرین پست‌ها</h3>
-<ul>
-    {% for post in latest_posts %}
-        <li>
-            <a href="{% url 'blog:post_detail' slug=post.slug %}">{{ post.title }}</a>
-            <small style="color: gray;">— {{ post.created_at|date:"Y/m/d" }}</small>
-        </li>
-    {% empty %}
-        <li>پستی وجود ندارد.</li>
-    {% endfor %}
-</ul>
+<div class="flex gap-3 mb-8 flex-wrap">
+  <a href="{% url 'blog:pending_posts' %}" class="btn btn-primary">📋 پست‌های در انتظار بررسی ({{ stats.pending_posts }})</a>
+  <a href="{% url 'ticket:ticket_list' %}" class="btn btn-ghost">🎫 مدیریت تیکت‌ها</a>
+  <a href="/admin/" class="btn btn-ghost">⚙️ پنل ادمین جنگو</a>
+</div>
 
-<hr>
+<div class="card-grid-2">
+  <section>
+    <div class="section-head"><h2>آخرین پست‌ها</h2></div>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>عنوان</th><th>نویسنده</th><th>وضعیت</th></tr></thead>
+        <tbody>
+          {% for post in latest_posts %}
+          <tr>
+            <td><a href="{{ post.get_absolute_url }}">{{ post.title|truncatechars:40 }}</a></td>
+            <td>{{ post.author.username }}</td>
+            <td>
+              {% if post.status == 'published' %}<span class="badge badge-green">منتشر شده</span>
+              {% elif post.status == 'pending' %}<span class="badge badge-orange">در انتظار</span>
+              {% elif post.status == 'rejected' %}<span class="badge badge-red">رد شده</span>
+              {% else %}<span class="badge badge-gray">پیش‌نویس</span>{% endif %}
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="3" class="text-muted text-center">پستی وجود ندارد</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
 
-<!-- آخرین تیکت‌ها -->
-<h3>آخرین تیکت‌ها</h3>
-<ul>
-    {% for ticket in latest_tickets %}
-        <li>
-            <a href="{% url 'ticket:ticket_detail' pk=ticket.pk %}">
-                {{ ticket.subject }}
-            </a>
-            <small style="color: gray;">— {{ ticket.created_at|date:"Y/m/d" }}</small>
-        </li>
-    {% empty %}
-        <li>تیکتی وجود ندارد.</li>
-    {% endfor %}
-</ul>
-
-<hr>
-
-<!-- لینک‌های سریع -->
-<h3>لینک‌های سریع</h3>
-<ul>
-    <li><a href="{% url 'blog:post_create' %}">➕ ایجاد پست جدید</a></li>
-    <li><a href="/admin/">ورود به Django Admin</a></li>
-</ul>
-<li><a href="{% url 'blog:pending_posts' %}">پست‌های در انتظار تأیید</a></li>
-
+  <section>
+    <div class="section-head"><h2>آخرین تیکت‌ها</h2></div>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>موضوع</th><th>وضعیت</th><th>اولویت</th></tr></thead>
+        <tbody>
+          {% for ticket in latest_tickets %}
+          <tr>
+            <td><a href="{% url 'ticket:ticket_detail' ticket.pk %}">{{ ticket.subject|truncatechars:35 }}</a></td>
+            <td>
+              {% if ticket.status == 'new' %}<span class="badge badge-blue">جدید</span>
+              {% elif ticket.status == 'in_progress' %}<span class="badge badge-orange">در حال بررسی</span>
+              {% elif ticket.status == 'answered' %}<span class="badge badge-green">پاسخ داده شده</span>
+              {% else %}<span class="badge badge-gray">بسته</span>{% endif %}
+            </td>
+            <td>
+              {% if ticket.priority == 'high' %}<span class="badge badge-red">فوری</span>
+              {% elif ticket.priority == 'medium' %}<span class="badge badge-orange">متوسط</span>
+              {% else %}<span class="badge badge-gray">کم</span>{% endif %}
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="3" class="text-muted text-center">تیکتی وجود ندارد</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
 {% endblock %}

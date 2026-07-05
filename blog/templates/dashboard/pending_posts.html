@@ -1,27 +1,45 @@
-{% extends "base.html" %}
+{% extends 'base.html' %}
 
-{% block title %}پست‌های در انتظار تأیید{% endblock %}
+{% block title %}پست‌های در انتظار بررسی{% endblock %}
 
 {% block content %}
+<div class="page-head">
+  <h1>📋 پست‌های در انتظار بررسی</h1>
+  <p>پست‌های ارسال شده توسط کاربران که منتظر تایید شما هستند</p>
+</div>
 
-<h2>پست‌های در انتظار تأیید</h2>
+{% if posts %}
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr><th>عنوان</th><th>نویسنده</th><th>دسته</th><th>تاریخ ارسال</th><th>عملیات</th></tr>
+      </thead>
+      <tbody>
+        {% for post in posts %}
+        <tr>
+          <td><a href="{{ post.get_absolute_url }}" target="_blank">{{ post.title|truncatechars:50 }}</a></td>
+          <td>{{ post.author.get_full_name|default:post.author.username }}</td>
+          <td>{% if post.category %}{{ post.category.name }}{% else %}—{% endif %}</td>
+          <td>{{ post.created_at|date:'j F Y' }}</td>
+          <td>
+            <div class="flex gap-2">
+              <a href="{% url 'blog:approve_post' post.slug %}" class="btn btn-success btn-sm">✓ تایید و انتشار</a>
+              <a href="{% url 'blog:reject_post' post.slug %}" class="btn btn-danger btn-sm">✕ رد</a>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="empty-state">
+    <div class="icon">✅</div>
+    <p>همه پست‌ها بررسی شده‌اند. مورد جدیدی در انتظار نیست.</p>
+  </div>
+{% endif %}
 
-<ul>
-    {% for post in posts %}
-        <li style="margin-bottom: 12px;">
-            <strong>{{ post.title }}</strong>
-            — نویسنده: {{ post.author.username }}
-            — تاریخ: {{ post.created_at|date:"Y/m/d" }}
-
-            <br>
-
-            <a href="{% url 'blog:post_detail' slug=post.slug %}">مشاهده</a> |
-            <a href="{% url 'dashboard:approve_post' pk=post.pk %}">✔ تأیید</a> |
-            <a href="{% url 'dashboard:reject_post' pk=post.pk %}">✖ رد</a>
-        </li>
-    {% empty %}
-        <li>هیچ پستی در انتظار تأیید نیست.</li>
-    {% endfor %}
-</ul>
-
+<div class="mt-6">
+  <a href="{% url 'blog:dashboard' %}" class="btn btn-ghost">→ بازگشت به داشبورد</a>
+</div>
 {% endblock %}

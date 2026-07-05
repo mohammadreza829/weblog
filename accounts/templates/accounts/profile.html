@@ -1,49 +1,68 @@
-{% extends "base.html" %}
+{% extends 'base.html' %}
+{% load static %}
 
-{% block title %}پروفایل من{% endblock %}
+{% block title %}پروفایل {{ user_profile.username }}{% endblock %}
 
 {% block content %}
-
-<h2>پروفایل من</h2>
-
-<p><strong>نام کاربری:</strong> {{ user.username }}</p>
-<p><strong>ایمیل:</strong> {{ user.email }}</p>
-
-{% if current_profile %}
-    <p><strong>نام:</strong> {{ current_profile.first_name }}</p>
-    <p><strong>نام خانوادگی:</strong> {{ current_profile.last_name }}</p>
-    <p><strong>بیوگرافی:</strong> {{ current_profile.bio }}</p>
-
-    {% if current_profile.avatar %}
-        <img src="{{ current_profile.avatar.url }}" alt="Avatar" style="max-width: 150px;">
+<div class="card" style="overflow:visible">
+  <div class="profile-cover">
+    {% if user_profile.profile %}
+      <img src="{{ user_profile.profile.get_cover_url }}" alt="">
+    {% else %}
+      <img src="{% static 'images/default-cover.jpg' %}" alt="">
     {% endif %}
-{% endif %}
+  </div>
 
-<hr>
-<hr>
+  <div class="profile-head">
+    {% if user_profile.profile %}
+      <img src="{{ user_profile.profile.get_avatar_url }}" alt="{{ user_profile.username }}" class="avatar">
+    {% else %}
+      <img src="{% static 'images/default-avatar.png' %}" alt="" class="avatar">
+    {% endif %}
+    <div class="info">
+      <h1>{{ user_profile.get_full_name|default:user_profile.username }}</h1>
+      <div class="sub">@{{ user_profile.username }}{% if user_profile.profile.location %} · 📍 {{ user_profile.profile.location }}{% endif %}</div>
+    </div>
+    {% if is_owner %}
+      <div class="actions">
+        <a href="{% url 'accounts:edit_profile' %}" class="btn btn-ghost btn-sm">✏️ ویرایش پروفایل</a>
+        <a href="{% url 'accounts:change_password' %}" class="btn btn-ghost btn-sm">🔒 تغییر رمز</a>
+      </div>
+    {% endif %}
+  </div>
 
-<h3>مدیریت پست‌ها</h3>
+  <div class="profile-stats">
+    <span><b>{{ user_profile.profile.posts_count }}</b> پست</span>
+    <span><b>{{ user_profile.profile.comments_count }}</b> دیدگاه</span>
+    <span>📅 عضویت از {{ user_profile.date_joined|date:'j F Y' }}</span>
+    {% if user_profile.profile.website %}<span>🌐 <a href="{{ user_profile.profile.website }}" target="_blank" rel="noopener">وب‌سایت</a></span>{% endif %}
+  </div>
 
-<p>
-    <a href="{% url 'blog:post_create' %}">➕ ایجاد پست جدید</a>
-</p>
+  {% if user_profile.profile.bio %}
+    <div class="card-pad" style="padding-top:16px">
+      <p class="text-muted" style="margin:0">{{ user_profile.profile.bio }}</p>
+    </div>
+  {% else %}
+    <div style="height:20px"></div>
+  {% endif %}
+</div>
 
-<h4>پست‌های من</h4>
-<ul>
-    {% for post in user.posts.all %}
-        <li>
-            <a href="{% url 'blog:post_detail' slug=post.slug %}">
-                {{ post.title }}
-            </a>
-
-            — <a href="{% url 'blog:post_edit' slug=post.slug %}">ویرایش</a>
-        </li>
-    {% empty %}
-        <li>هنوز هیچ پستی ایجاد نکرده‌اید.</li>
-    {% endfor %}
-</ul>
-
-<a href="{% url 'accounts:edit_profile' %}">ویرایش پروفایل</a> |
-<a href="{% url 'accounts:change_password' %}">تغییر رمز عبور</a>
-
+<section class="mt-8">
+  <div class="section-head">
+    <h2>پست‌ها{% if is_owner %} ({% firstof posts|length '0' %} مورد اخیر){% endif %}</h2>
+    {% if is_owner %}<a class="more" href="{% url 'blog:post_create' %}">✍️ پست جدید</a>{% endif %}
+  </div>
+  {% if posts %}
+    <div class="card-grid">
+      {% for post in posts %}
+        {% include 'includes/post_card.html' %}
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <div class="icon">📝</div>
+      <p>هنوز پستی منتشر نشده است.</p>
+    </div>
+  {% endif %}
+</section>
 {% endblock %}

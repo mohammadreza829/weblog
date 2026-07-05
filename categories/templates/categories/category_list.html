@@ -1,32 +1,35 @@
-{% extends "base.html" %}
+{% extends 'base.html' %}
 
 {% block title %}دسته‌بندی‌ها{% endblock %}
 
 {% block content %}
-<div class="fade-up">
-  <div class="mb-8">
-    <h1 class="text-3xl font-extrabold text-slate-900">دسته‌بندی‌ها</h1>
-    <p class="mt-2 text-slate-500">موضوع مورد علاقه‌تان را انتخاب کنید و نوشته‌های مرتبط را ببینید.</p>
-  </div>
+<div class="page-head">
+  <h1>📂 دسته‌بندی‌ها</h1>
+  <p>مقالات را بر اساس موضوع مرور کنید</p>
+</div>
 
-  <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+{% if categories %}
+  <div class="card-grid">
     {% for category in categories %}
-      <a href="{% url 'categories:category-detail' slug=category.slug %}"
-         class="post-card group flex items-center gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
-        <div class="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-brand-50 text-brand-600 transition group-hover:bg-brand-600 group-hover:text-white">
-          <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 7h18M3 12h18M3 17h12"/></svg>
+      <div class="card card-pad">
+        <h3 style="font-size:1.05rem">
+          <a href="{% url 'blog:category_posts' category.slug %}" style="color:var(--text)">{{ category.name }}</a>
+          {% if category.parent %}<span class="badge badge-gray" style="margin-inline-start:6px">زیرمجموعه {{ category.parent.name }}</span>{% endif %}
+        </h3>
+        {% if category.description %}
+          <p class="text-muted text-sm" style="margin:0 0 12px">{{ category.description|truncatechars:100 }}</p>
+        {% endif %}
+        <div class="flex gap-2">
+          <a href="{% url 'blog:category_posts' category.slug %}" class="btn btn-ghost btn-sm">مشاهده مقالات</a>
+          <a href="{% url 'categories:category-detail' category.slug %}" class="btn btn-ghost btn-sm">زیردسته‌ها</a>
         </div>
-        <div class="min-w-0">
-          <h3 class="truncate font-bold text-slate-800 group-hover:text-brand-700">{{ category.name }}</h3>
-          {% if category.description %}<p class="mt-0.5 truncate text-sm text-slate-500">{{ category.description|truncatechars:60 }}</p>{% endif %}
-          <span class="mt-1 inline-block text-xs text-slate-400">{{ category.posts.count }} نوشته</span>
-        </div>
-      </a>
-    {% empty %}
-      <div class="col-span-full rounded-2xl border border-dashed border-slate-300 bg-slate-50 px-6 py-12 text-center text-slate-500">
-        هنوز دسته‌ای ثبت نشده است.
       </div>
     {% endfor %}
   </div>
-</div>
+{% else %}
+  <div class="empty-state">
+    <div class="icon">📂</div>
+    <p>هنوز دسته‌بندی ثبت نشده است.</p>
+  </div>
+{% endif %}
 {% endblock %}

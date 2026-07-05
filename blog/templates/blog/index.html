@@ -1,236 +1,83 @@
-{% extends "base.html" %}
+{% extends 'base.html' %}
+{% load static %}
 
-{% block title %}خانه — وبلاگ جنگو{% endblock %}
+{% block title %}خانه{% endblock %}
+
+{% block hero %}
+<section class="hero">
+  <div class="container">
+    <h1>به وبلاگ خوش آمدید 👋</h1>
+    <p>مقالات، آموزش‌ها و تجربه‌های کاربردی را اینجا بخوانید؛ یا ثبت‌نام کنید و مقاله‌های خودتان را منتشر کنید.</p>
+    <div class="actions">
+      <a href="{% url 'blog:post_list' %}" class="btn btn-primary">مشاهده مقالات</a>
+      <a href="{% url 'blog:post_create' %}" class="btn btn-ghost">✍️ نوشتن پست جدید</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat"><b>{{ total_posts }}</b><span>مقاله</span></div>
+      <div class="stat"><b>{{ total_comments }}</b><span>دیدگاه</span></div>
+      <div class="stat"><b>{{ total_users }}</b><span>کاربر</span></div>
+    </div>
+  </div>
+</section>
+{% endblock %}
 
 {% block content %}
-
-<!-- ===== HERO SECTION ===== -->
-<section class="relative rounded-2xl overflow-hidden mb-12 bg-gradient-to-bl from-brand-700 via-brand-600 to-brand-400 p-8 sm:p-12 text-white fade-up">
-    <!-- پس‌زمینه تزئینی -->
-    <div class="absolute inset-0 opacity-10" style="background-image: radial-gradient(circle at 20% 80%, white 1px, transparent 1px), radial-gradient(circle at 80% 20%, white 1px, transparent 1px); background-size: 40px 40px;"></div>
-    <div class="absolute -left-10 -top-10 w-48 h-48 bg-white opacity-5 rounded-full"></div>
-    <div class="absolute -right-16 -bottom-16 w-64 h-64 bg-white opacity-5 rounded-full"></div>
-
-    <div class="relative z-10 text-black">
-        <span class="inline-block bg-white/20 text-black text-xs font-medium px-3 py-1 rounded-full mb-4 backdrop-blur-sm">
-            🎉 خوش آمدید
-        </span>
-        <h1 class="text-3xl sm:text-4xl font-extrabold mb-3 leading-snug text-black">
-            ایده‌هایتان را<br>با دنیا به اشتراک بگذارید
-        </h1>
-        <p class="text-brand-100 text-base sm:text-lg mb-8 max-w-xl leading-relaxed text-black">
-            وبلاگ‌نویسی فارسی با ابزارهای مدرن. مطالب خود را بنویسید، با جامعه تعامل کنید.
-        </p>
-
-        <!-- کارت‌های آمار -->
-        <div class="grid grid-cols-3 gap-4 max-w-sm">
-            <div class="bg-white/15 backdrop-blur-sm rounded-xl p-3 text-center">
-                <p class="text-2xl font-bold">{{ total_posts }}</p>
-                <p class="text-xs text-brand-100 mt-0.5">مطلب</p>
-            </div>
-            <div class="bg-white/15 backdrop-blur-sm rounded-xl p-3 text-center">
-                <p class="text-2xl font-bold">{{ total_comments }}</p>
-                <p class="text-xs text-brand-100 mt-0.5">دیدگاه</p>
-            </div>
-            <div class="bg-white/15 backdrop-blur-sm rounded-xl p-3 text-center">
-                <p class="text-2xl font-bold">{{ total_users }}</p>
-                <p class="text-xs text-brand-100 mt-0.5">نویسنده</p>
-            </div>
-        </div>
+<section>
+  <div class="section-head">
+    <h2>آخرین مقالات</h2>
+    <a class="more" href="{% url 'blog:post_list' %}">مشاهده همه ←</a>
+  </div>
+  {% if latest_posts %}
+    <div class="card-grid">
+      {% for post in latest_posts %}
+        {% include 'includes/post_card.html' %}
+      {% endfor %}
     </div>
+  {% else %}
+    <div class="empty-state">
+      <div class="icon">📭d</div>
+      <p>هنوز مقاله‌ای منتشر نشده است. اولین نفر باشید!</p>
+    </div>
+  {% endif %}
 </section>
 
-<!-- ===== MAIN GRID ===== -->
-<div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-
-    <!-- ستون اصلی -->
-    <div class="lg:col-span-2 space-y-8">
-
-        <!-- آخرین مطالب -->
-        <section class="fade-up-delay-1">
-            <div class="flex items-center justify-between mb-5">
-                <h2 class="text-xl font-bold text-gray-800 flex items-center gap-2">
-                    <span class="w-1 h-6 bg-brand-500 rounded-full block"></span>
-                    آخرین مطالب
-                </h2>
-                <a href="{% url 'blog:post_list' %}" class="text-sm text-brand-600 hover:text-brand-700 font-medium flex items-center gap-1 transition">
-                    همه مطالب
-                    <svg class="w-4 h-4 rotate-180" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
-                </a>
-            </div>
-
-            <div class="space-y-4">
-                {% for post in recent_posts %}
-                <article class="post-card bg-white rounded-2xl border border-surface-200 overflow-hidden flex gap-0">
-
-                    <!-- تصویر شاخص -->
-                    {% if post.featured_image %}
-                    <div class="w-28 sm:w-36 shrink-0">
-                        <img src="{{ post.featured_image.url }}" alt="{{ post.title }}"
-                             class="w-full h-full object-cover">
-                    </div>
-                    {% else %}
-                    <div class="w-28 sm:w-36 shrink-0 bg-gradient-to-br from-brand-100 to-brand-200 flex items-center justify-center">
-                        <svg class="w-8 h-8 text-brand-400" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253"/>
-                        </svg>
-                    </div>
-                    {% endif %}
-
-                    <!-- محتوا -->
-                    <div class="p-4 flex flex-col justify-between flex-1 min-w-0">
-                        <div>
-                            {% if post.category %}
-                            <span class="inline-block text-xs text-brand-600 bg-brand-50 px-2 py-0.5 rounded-md mb-2 font-medium">
-                                {{ post.category.name }}
-                            </span>
-                            {% endif %}
-                            <h3 class="font-bold text-gray-800 text-base leading-snug mb-1 line-clamp-2">
-                                <a href="{{ post.get_absolute_url }}" class="hover:text-brand-600 transition">
-                                    {{ post.title }}
-                                </a>
-                            </h3>
-                            {% if post.excerpt %}
-                            <p class="text-sm text-gray-500 line-clamp-2 leading-relaxed">{{ post.excerpt }}</p>
-                            {% endif %}
-                        </div>
-                        <div class="flex items-center gap-3 mt-3 text-xs text-gray-400 flex-wrap">
-                            <span class="flex items-center gap-1">
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 1 0-16 0"/></svg>
-                                {{ post.author.get_full_name|default:post.author.username }}
-                            </span>
-                            <span class="flex items-center gap-1">
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
-                                {{ post.published_at|date:"Y/m/d" }}
-                            </span>
-                            <span class="flex items-center gap-1">
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-                                {{ post.views_count }}
-                            </span>
-                            {% if post.reading_time %}
-                            <span class="flex items-center gap-1">
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
-                                {{ post.reading_time }} دقیقه
-                            </span>
-                            {% endif %}
-                        </div>
-                    </div>
-                </article>
-                {% empty %}
-                <div class="bg-white rounded-2xl border border-dashed border-surface-200 p-10 text-center text-gray-400">
-                    <svg class="w-12 h-12 mx-auto mb-3 text-gray-300" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z"/></svg>
-                    <p class="text-sm">هنوز مطلبی منتشر نشده است.</p>
-                </div>
-                {% endfor %}
-            </div>
-        </section>
-
-        <!-- پست‌های محبوب -->
-        <section class="fade-up-delay-2">
-            <div class="flex items-center justify-between mb-5">
-                <h2 class="text-xl font-bold text-gray-800 flex items-center gap-2">
-                    <span class="w-1 h-6 bg-amber-400 rounded-full block"></span>
-                    پرخواننده‌ترین‌ها
-                </h2>
-                <a href="{% url 'blog:popular_posts' %}" class="text-sm text-brand-600 hover:text-brand-700 font-medium flex items-center gap-1 transition">
-                    مشاهده همه
-                    <svg class="w-4 h-4 rotate-180" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
-                </a>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {% for post in popular_posts %}
-                <article class="post-card bg-white rounded-2xl border border-surface-200 p-4">
-                    <div class="flex items-start gap-3">
-                        <span class="text-2xl font-black text-brand-100 leading-none">{{ forloop.counter }}</span>
-                        <div class="flex-1 min-w-0">
-                            <h3 class="font-semibold text-gray-800 text-sm leading-snug mb-2 line-clamp-2">
-                                <a href="{{ post.get_absolute_url }}" class="hover:text-brand-600 transition">
-                                    {{ post.title }}
-                                </a>
-                            </h3>
-                            <div class="flex items-center gap-3 text-xs text-gray-400">
-                                <span class="flex items-center gap-1">
-                                    <svg class="w-3.5 h-3.5 text-amber-400" fill="currentColor" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-                                    {{ post.views_count }}
-                                </span>
-                                <span>{{ post.published_at|date:"Y/m/d" }}</span>
-                            </div>
-                        </div>
-                    </div>
-                </article>
-                {% empty %}
-                <p class="text-sm text-gray-400 col-span-2 text-center py-6">پستی یافت نشد.</p>
-                {% endfor %}
-            </div>
-        </section>
-    </div>
-
-    <!-- ستون کناری -->
-    <aside class="space-y-6 fade-up-delay-2">
-
-        <!-- دسته‌بندی‌های اصلی -->
-        <div class="bg-white rounded-2xl border border-surface-200 p-5">
-            <h3 class="font-bold text-gray-800 text-base mb-4 flex items-center gap-2">
-                <svg class="w-4 h-4 text-brand-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 0 1 6 3.75h2.25A2.25 2.25 0 0 1 10.5 6v2.25a2.25 2.25 0 0 1-2.25 2.25H6a2.25 2.25 0 0 1-2.25-2.25V6ZM3.75 15.75A2.25 2.25 0 0 1 6 13.5h2.25a2.25 2.25 0 0 1 2.25 2.25V18a2.25 2.25 0 0 1-2.25 2.25H6A2.25 2.25 0 0 1 3.75 18v-2.25ZM13.5 6a2.25 2.25 0 0 1 2.25-2.25H18A2.25 2.25 0 0 1 20.25 6v2.25A2.25 2.25 0 0 1 18 10.5h-2.25a2.25 2.25 0 0 1-2.25-2.25V6ZM13.5 15.75a2.25 2.25 0 0 1 2.25-2.25H18a2.25 2.25 0 0 1 2.25 2.25V18A2.25 2.25 0 0 1 18 20.25h-2.25A2.25 2.25 0 0 1 13.5 18v-2.25Z"/>
-                </svg>
-                دسته‌بندی‌ها
-            </h3>
-            <ul class="space-y-1.5">
-                {% for cat in root_categories %}
-                <li>
-                    <a href="{% url 'categories:category-detail' slug=cat.slug %}"
-                       class="flex items-center justify-between p-2.5 rounded-xl hover:bg-brand-50 text-gray-600 hover:text-brand-700 transition group text-sm">
-                        <span>{{ cat.name }}</span>
-                        <svg class="w-4 h-4 text-gray-300 group-hover:text-brand-400 transition rotate-180" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
-                    </a>
-                </li>
-                {% empty %}
-                <li class="text-sm text-gray-400 text-center py-3">دسته‌ای وجود ندارد.</li>
-                {% endfor %}
-            </ul>
-            <a href="{% url 'categories:category_list' %}" class="block text-center text-xs text-brand-600 hover:text-brand-700 mt-4 font-medium transition">
-                مشاهده همه دسته‌ها ←
-            </a>
+{% if top_posts %}
+<section class="mt-12">
+  <div class="section-head">
+    <h2>پربازدیدترین‌ها</h2>
+    <a class="more" href="{% url 'blog:popular_posts' %}">مشاهده همه ←</a>
+  </div>
+  <div class="ranked-list">
+    {% for post in top_posts %}
+      <div class="card ranked-item">
+        <span class="rank">{{ forloop.counter }}</span>
+        <div style="min-width:0">
+          <h3><a href="{{ post.get_absolute_url }}">{{ post.title }}</a></h3>
+          <div class="meta">
+            <span>✍️ {{ post.author.get_full_name|default:post.author.username }}</span>
+            <span>👁️ {{ post.views_count }} بازدید</span>
+          </div>
         </div>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
 
-        <!-- برچسب‌های فعال -->
-        <div class="bg-white rounded-2xl border border-surface-200 p-5">
-            <h3 class="font-bold text-gray-800 text-base mb-4 flex items-center gap-2">
-                <svg class="w-4 h-4 text-brand-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M9.568 3H5.25A2.25 2.25 0 0 0 3 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.33a18.095 18.095 0 0 0 5.223-5.223c.542-.827.369-1.908-.33-2.607L11.16 3.66A2.25 2.25 0 0 0 9.568 3Z"/>
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 6h.008v.008H6V6Z"/>
-                </svg>
-                برچسب‌ها
-            </h3>
-            <div class="flex flex-wrap gap-2">
-                {% for tag in active_tags %}
-                <a href="{% url 'blog:tag_posts' slug=tag.slug %}"
-                   class="tag-badge inline-flex items-center gap-1 text-xs bg-surface-100 text-gray-600 border border-surface-200 px-3 py-1.5 rounded-full font-medium">
-                    <span class="text-gray-400">#</span>{{ tag.name }}
-                </a>
-                {% empty %}
-                <p class="text-sm text-gray-400">برچسبی وجود ندارد.</p>
-                {% endfor %}
-            </div>
-        </div>
-
-        <!-- دعوت به نوشتن -->
-        {% if not user.is_authenticated %}
-        <div class="bg-gradient-to-br from-brand-600 to-brand-700 rounded-2xl p-5 text-white text-center">
-            <svg class="w-10 h-10 mx-auto mb-3 text-brand-200" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487 18.5 2.75a1.732 1.732 0 1 1 2.45 2.45l-1.75 1.638-4.388 4.388-2.45.612.612-2.45 4.388-4.388Z"/>
-            </svg>
-            <h3 class="font-bold text-base mb-1">شما هم بنویسید!</h3>
-            <p class="text-brand-200 text-xs mb-4 leading-relaxed">عضو شوید و اولین مطلب خود را منتشر کنید.</p>
-            <a href="{% url 'accounts:register' %}"
-               class="block bg-white text-brand-700 font-semibold text-sm px-4 py-2.5 rounded-xl hover:bg-brand-50 transition">
-                شروع کنید ←
-            </a>
-        </div>
-        {% endif %}
-    </aside>
-</div>
-
+{% if home_categories %}
+<section class="mt-12">
+  <div class="section-head">
+    <h2>دسته‌بندی‌ها</h2>
+    <a class="more" href="{% url 'categories:category_list' %}">همه دسته‌ها ←</a>
+  </div>
+  <div class="card-grid-4">
+    {% for cat in home_categories %}
+      <a href="{% url 'blog:category_posts' cat.slug %}" class="card card-pad text-center">
+        <b>{{ cat.name }}</b>
+        {% if cat.description %}<div class="text-muted text-sm mt-2">{{ cat.description|truncatechars:50 }}</div>{% endif %}
+      </a>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
 {% endblock %}
