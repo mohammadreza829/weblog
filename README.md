@@ -228,6 +228,6 @@ Released under the **MIT License** — free to use, modify, and distribute.
 
 <div align="center">
 
-**Built with ❤️ and Django**
+**Built with ❤️ and Django by mohammadreza fasli**
 
 </div>
