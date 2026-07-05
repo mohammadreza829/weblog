@@ -1,118 +1,52 @@
-<div align="center">
+# Weblog — a Persian blog platform built with Django
 
-# ✨ Weblog — Modern Persian Blog Platform
+Weblog is a blogging platform I built with Django. It started as a way to practice a full content workflow end to end — writing posts, moderating comments, handling users — and grew into something closer to a small magazine, with an editorial review queue and a ticket-based support system on top.
 
-**A full-featured, RTL-first blogging platform built with Django**
+The whole thing is RTL-first and designed around Persian content. The frontend is plain Django templates with vanilla CSS and JavaScript — no frontend frameworks — mostly because I wanted to understand how far you can get without them.
 
-*Professional design inspired by Smashing Magazine · Dark mode · Rich animations · Ticket support system*
+> **Stack:** Django 6 · PostgreSQL · server-rendered templates · vanilla CSS/JS · Pillow
 
-![Python](https://img.shields.io/badge/Python-3.13+-3776AB?logo=python&logoColor=white)
-![Django](https://img.shields.io/badge/Django-6.0-092E20?logo=django&logoColor=white)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-15+-4169E1?logo=postgresql&logoColor=white)
-![License](https://img.shields.io/badge/License-MIT-green)
+## What it does
 
-</div>
+**Writing and publishing**
+- Blog posts with a featured image, excerpt, tags, and an estimated reading time
+- Categories in a parent → child tree, each with its own listing page
+- Colored tags with their own pages and a tag cloud
+- Search, a yearly archive, and "popular" / "recent" feeds
+- An editorial workflow: a post moves through draft → pending → published (or rejected), and staff get a review queue to approve what's pending
 
----
+**Community**
+- Comments from both guests and registered users, with an active/inactive moderation flag
+- User profiles with an avatar, cover image, bio, social links, and some live stats
+- An author directory ranked by activity
+- In-app notifications with an unread counter
 
-## 📋 Table of Contents
+**Support**
+- A ticketing system with priorities, a four-stage status flow, and threaded staff/user replies
+- A staff dashboard with content stats, pending-post approval, and the latest tickets
 
-- [Features](#-features)
-- [Design System](#-design-system)
-- [Tech Stack](#-tech-stack)
-- [Getting Started](#-getting-started)
-- [Demo Data (seed_demo)](#-demo-data-seed_demo)
-- [Project Structure](#-project-structure)
-- [Apps Overview](#-apps-overview)
-- [Default Credentials](#-default-credentials)
-- [Contributing](#-contributing)
-- [License](#-license)
+**Look and feel**
+- Dark / light theme that remembers your choice
+- Scroll-reveal animations, animated counters, ripple buttons, and a glassmorphism header
+- Responsive layout with a mobile navigation drawer
 
----
+The design leans on a single CSS-variable–driven stylesheet (`static/css/style.css`), so the whole site can be re-themed by editing one `:root` block. I took a lot of visual cues from Smashing Magazine — the signature red, the heavy headings, and the post cards that tilt slightly on hover.
 
-## 🚀 Features
+## Getting it running
 
-### Content & Publishing
-- 📝 **Rich blog posts** with featured images, excerpts, tags, and reading-time estimation
-- 🗂️ **Hierarchical categories** (parent → child) with per-category listing pages
-- 🏷️ **Colored tags** with dedicated tag pages and a tag cloud
-- 🔍 **Full-text search**, yearly **archive**, **popular** & **recent** post feeds
-- ✅ **Editorial workflow**: draft → pending → published / rejected, with a staff review queue
-
-### Community
-- 💬 **Comments** with moderation (active/inactive) for both guests and registered users
-- 👤 **User profiles** with avatar, cover image, bio, social links, and live stats
-- 🏆 **Author directory** ranked by activity
-- 🔔 **In-app notifications** with unread counters
-
-### Support
-- 🎫 **Ticketing system** with priorities, statuses, and threaded staff/user replies
-- 📊 **Staff dashboard** with content stats, pending-post approval, and latest tickets
-
-### Experience
-- 🌙 **Dark / light theme** with persisted preference
-- 🎭 **Scroll-reveal animations**, animated counters, ripple buttons, glassmorphism header
-- 📱 **Fully responsive** with a mobile navigation drawer
-- 🌐 **RTL-first** layout, designed for Persian content
-
----
-
-## 🎨 Design System
-
-The frontend follows a design language inspired by **Smashing Magazine**:
-
-| Token | Light | Dark |
-|---|---|---|
-| Primary | `#d33a2c` (signature red) | `#f26557` |
-| Accent | `#ef4e23` (orange) | `#ff8a5c` |
-| Background | `#faf7f4` (warm paper) | `#181514` (warm charcoal) |
-| Headings | Weight 900, tight tracking | same |
-
-Signature details:
-- Post cards **tilt playfully on hover** (even cards tilt right, odd cards tilt left)
-- Article links use a **thick red underline** that fills red on hover
-- Primary buttons have a subtle **rotate-and-shine** hover effect
-- A fixed ambient gradient backdrop gives every page gentle depth
-
-All styles live in a single CSS custom-property–driven stylesheet (`static/css/style.css`) — retheme the entire site by editing one `:root` block.
-
----
-
-## 🛠 Tech Stack
-
-| Layer | Technology |
-|---|---|
-| Backend | Django 6.0 (Python 3.13) |
-| Database | PostgreSQL |
-| Frontend | Server-rendered Django templates + vanilla CSS/JS (zero frameworks) |
-| Media | Pillow for image handling |
-| Markdown | `markdown` package (optional, graceful fallback) |
-
----
-
-## ⚡ Getting Started
-
-### 1. Prerequisites
-
-- Python **3.13+**
-- PostgreSQL **15+** (running locally on port `5432`)
-
-### 2. Clone & install
+You'll need **Python 3.13+** and **PostgreSQL** running locally on port `5432`.
 
 ```bash
-git clone <your-repo-url> weblog
+git clone https://github.com/mohammadreza829/weblog.git
 cd weblog
 
 python -m venv venv
-# Windows
-venv\Scripts\activate
-# macOS / Linux
-source venv/bin/activate
+source venv/bin/activate      # on Windows: venv\Scripts\activate
 
 pip install -r requirements.txt
 ```
 
-### 3. Create the database
+Create the database (connection settings live in `blog_project/settings.py` under `DATABASES` — change the password before you put this anywhere real):
 
 ```sql
 CREATE DATABASE blog_db;
@@ -120,114 +54,61 @@ CREATE USER blog_admin WITH PASSWORD '123456789';
 GRANT ALL PRIVILEGES ON DATABASE blog_db TO blog_admin;
 ```
 
-> ⚙️ Connection settings live in `blog_project/settings.py` → `DATABASES`.
-> **Change the password before deploying to production.**
-
-### 4. Migrate & run
+Then migrate and run:
 
 ```bash
 python manage.py migrate
-python manage.py seed_demo   # optional: load rich demo content
+python manage.py seed_demo    # optional — fills the site with demo content
 python manage.py runserver
 ```
 
-Open **http://127.0.0.1:8000** — you should see the homepage fully populated. 🎉
+Open http://127.0.0.1:8000 and you should see a fully populated homepage.
 
----
+## Demo data
 
-## 🌱 Demo Data (`seed_demo`)
-
-A custom management command fills the database with realistic Persian demo content in seconds:
+Since an empty blog is hard to judge, I wrote a `seed_demo` management command that fills the database with realistic Persian content in a few seconds:
 
 ```bash
-python manage.py seed_demo                          # sensible defaults
+python manage.py seed_demo
 python manage.py seed_demo --posts 100 --users 20 --tickets 10
 ```
 
-| Option | Default | Description |
+| Option | Default | What it controls |
 |---|---|---|
-| `--posts` | 48 | Number of blog posts to generate |
-| `--users` | 10 | Number of demo users |
-| `--tickets` | 10 | Number of support tickets |
+| `--posts` | 48 | Blog posts to generate |
+| `--users` | 10 | Demo users |
+| `--tickets` | 10 | Support tickets |
 
-What it creates:
+It creates an admin superuser (if one doesn't exist), demo users with Persian names and bios, a handful of categories and colored tags, posts with SEO-friendly slugs and publish dates spread over six months, plus comments, ticket threads, and notifications. It's idempotent, so running it more than once won't create duplicates.
 
-- 👑 An admin superuser (`admin` / `admin1234`) if one doesn't exist
-- 👥 Demo users with Persian names, bios, and locations (`user1`…`userN` / `demo1234`)
-- 🗂️ 6 root categories + subcategories, 15 colored tags — all with **clean English slugs**
-- 📝 Posts with Persian titles/content, SEO-friendly English slugs, weighted statuses (~70% published), randomized views, likes, and publish dates spread over 6 months
-- 💬 Comments on published posts, tickets with staff/user reply threads, and notifications
-
-> ♻️ **Idempotent**: safe to run multiple times — it never duplicates existing records.
-
----
-
-## 📁 Project Structure
+## Project layout
 
 ```
 weblog/
-├── blog_project/          # Project settings, root URLconf, context processors
-├── blog/                  # Posts, tags, dashboard, search, archive
-│   └── management/
-│       └── commands/
-│           └── seed_demo.py
-├── accounts/              # Auth, profiles, notifications, user directory
-├── categories/            # Hierarchical categories
-├── comments/              # Comment submission & moderation
-├── ticket/                # Support tickets & replies
-├── templates/             # Base layout + all page templates
-├── static/
-│   ├── css/style.css      # The entire design system (CSS variables)
-│   ├── js/main.js         # Theme toggle, reveal, counters, ripple, nav
-│   └── images/            # Default avatar / cover / post placeholder
-├── media/                 # User uploads (created at runtime)
-├── manage.py
-├── requirements.txt
-└── README.md
+├── blog_project/     # settings, root URLconf, context processors
+├── blog/             # posts, tags, dashboard, search, archive (+ the seed_demo command)
+├── accounts/         # auth, profiles, notifications, author directory
+├── categories/       # hierarchical categories
+├── comments/         # comment submission & moderation
+├── ticket/           # support tickets & replies
+├── templates/        # base layout + all page templates
+├── static/           # style.css (the whole design system) + main.js
+└── media/            # user uploads, created at runtime
 ```
 
----
+Each app is fairly self-contained: `blog` holds the post model with its status workflow, reading time, and view counter; `accounts` auto-creates a profile for every user via signals; `categories` is a self-referencing parent/child tree; `comments` handles guest and authenticated commenting; and `ticket` is the support side with its status flow and replies.
 
-## 🧩 Apps Overview
+## Default credentials
 
-| App | Responsibility | Highlights |
-|---|---|---|
-| **blog** | Core publishing | Post model with status workflow, reading time, view counter; staff dashboard; pending-post approval |
-| **accounts** | Users & identity | Auto-created profiles (signals), notifications, ranked author list |
-| **categories** | Taxonomy | Self-referencing parent/child tree, ordered listing |
-| **comments** | Discussion | Guest + authenticated commenting, moderation flag |
-| **ticket** | Support | Priorities, 4-stage status flow, threaded replies, close action |
-
----
-
-## 🔐 Default Credentials
-
-*(created by `seed_demo` — for local development only)*
+The `seed_demo` command sets these up for local development only:
 
 | Role | Username | Password |
 |---|---|---|
 | Admin | `admin` | `admin1234` |
 | Demo users | `user1` … `userN` | `demo1234` |
 
-> ⚠️ Never ship these credentials — rotate them and set `DEBUG = False` before going live.
+Don't ship these — rotate them and set `DEBUG = False` before this goes anywhere public.
 
----
+## License
 
-## 🤝 Contributing
-
-1. Fork the repository
-2. Create a feature branch: `git checkout -b feat/amazing-feature`
-3. Commit your changes: `git commit -m "feat: add amazing feature"`
-4. Push and open a Pull Request
-
----
-
-## 📄 License
-
-Released under the **MIT License** — free to use, modify, and distribute.
-
-<div align="center">
-
-**Built with ❤️ and Django by mohammadreza fasli**
-
-</div>
+Released under the MIT License — feel free to use, modify, and learn from it.
